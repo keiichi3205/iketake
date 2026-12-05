@@ -239,7 +239,8 @@ def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     disclosure = _ja(ccfg.get("disclosure", ""))
 
     blocks = [
-        f"{title}\n{kanji_date(arr.date)}　{sekki(arr.date)}",
+        # 日付は書かない。季は節気の名だけで示し、西暦は画像の落款に譲る。
+        f"{title}\n{sekki(arr.date)}",
         "\n".join([*_kazai_lines(arr), *_kaki_lines(arr), *_kakei_lines(arr)]),
         "\n".join(_yakueda_lines(arr)),
         "\n".join(_seki_lines(arr, weather, cfg)),
