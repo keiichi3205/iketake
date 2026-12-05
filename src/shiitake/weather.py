@@ -18,6 +18,10 @@ import requests
 from .config import STATE_DIR
 
 API_URL = "https://api.open-meteo.com/v1/forecast"
+# 予報APIの past_days は数十日前まで遡れるが、古い日付の値は欠測（null）で返る。
+# 一定より昔を見るときは再解析のアーカイブに切り替える。こちらは数日遅れて埋まる。
+ARCHIVE_URL = "https://archive-api.open-meteo.com/v1/archive"
+ARCHIVE_LAG_DAYS = 6
 CACHE_DIR = STATE_DIR / "weather_cache"
 
 DAILY_VARS = [
@@ -102,6 +106,21 @@ def _request(lat: float, lon: float, tz: str, past_days: int, forecast_days: int
     return resp.json()
 
 
+def _request_archive(lat: float, lon: float, tz: str, start: dt.date, end: dt.date) -> dict:
+    params = {
+        "latitude": lat,
+        "longitude": lon,
+        "timezone": tz,
+        "start_date": start.isoformat(),
+        "end_date": end.isoformat(),
+        "daily": ",".join(DAILY_VARS),
+        "hourly": ",".join(HOURLY_VARS),
+    }
+    resp = requests.get(ARCHIVE_URL, params=params, timeout=60)
+    resp.raise_for_status()
+    return resp.json()
+
+
 def _daily_humidity(payload: dict) -> dict[str, tuple[float, float]]:
     """時別湿度を日ごとの (平均, 最小) に畳む。"""
     hourly = payload.get("hourly", {})
@@ -137,10 +156,18 @@ def fetch_series(
     else:
         today = dt.date.today()
         delta = (today - target).days
-        # target が過去なら past_days を伸ばし、未来なら forecast を伸ばす
-        past = max(past_days + max(delta, 0), 1)
-        forecast = max(1 - min(delta, 0), 1)
-        payload = _request(lat, lon, tz, past_days=min(past, 92), forecast_days=min(forecast, 16))
+        if delta > ARCHIVE_LAG_DAYS:
+            # 昔の日付。予報APIでは欠測になるのでアーカイブから取る。
+            payload = _request_archive(
+                lat, lon, tz, target - dt.timedelta(days=past_days), target
+            )
+        else:
+            # target が過去なら past_days を伸ばし、未来なら forecast を伸ばす
+            past = max(past_days + max(delta, 0), 1)
+            forecast = max(1 - min(delta, 0), 1)
+            payload = _request(
+                lat, lon, tz, past_days=min(past, 92), forecast_days=min(forecast, 16)
+            )
         cache.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
 
     humidity = _daily_humidity(payload)

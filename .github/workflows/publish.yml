@@ -1,4 +1,4 @@
-name: publish-shiitake
+name: publish-iketake
 
 # 承認Issueに /post とコメントされたら投稿する。/regenerate なら作り直す。
 on:
@@ -10,15 +10,15 @@ permissions:
   issues: write
 
 concurrency:
-  group: shiitake-publish
+  group: iketake-publish
   cancel-in-progress: false
 
 jobs:
   act:
-    # Issue（PRではない）かつ shiitake-draft ラベル付きのみ
+    # Issue（PRではない）かつ iketake-draft ラベル付きのみ
     if: >-
       github.event.issue.pull_request == null &&
-      contains(join(github.event.issue.labels.*.name, ','), 'shiitake-draft') &&
+      contains(join(github.event.issue.labels.*.name, ','), 'iketake-draft') &&
       (startsWith(github.event.comment.body, '/post') ||
        startsWith(github.event.comment.body, '/regenerate'))
     runs-on: ubuntu-latest
@@ -79,8 +79,8 @@ jobs:
 
       - name: 結果をコミット
         run: |
-          git config user.name  "shiitake-bot"
-          git config user.email "shiitake-bot@users.noreply.github.com"
+          git config user.name  "iketake-bot"
+          git config user.email "iketake-bot@users.noreply.github.com"
           git add state out
           git diff --staged --quiet || git commit -m "${{ startsWith(github.event.comment.body, '/post') && '投稿' || '再生成' }} ${{ steps.d.outputs.date }}"
           git push

@@ -1,0 +1,611 @@
+# 生茸（いけたけ）図鑑
+#
+# 日本で実際に見られるキノコ。その日の季節と気象に合う一種を選び、
+# 種に合わせた器に生ける。
+#
+#   months     : その種が実際に発生する月
+#   habitat    : 地上生 / 材上生 / 落葉上 / 苔上 / 球果上
+#   edibility  : 可食 / 食不適 / 毒 / 猛毒
+#                ※ キャプションに必ず出す。美しい種ほど危険なことがある。
+#   appearance : 画像生成に渡す形態の記述。色と形を具体的に。
+#   vessel     : その種に合わせた器の取り合わせ
+#   accent     : 添え。季節と生育環境に合わせる
+#   wet        : 雨の日に魅力が増す種は true
+
+species:
+
+  # ---------------------------------------------------------------- 春
+  - id: amigasatake
+    name: アミガサタケ
+    latin: Morchella esculenta
+    months: [3, 4, 5]
+    habitat: 地上生
+    edibility: 食不適
+    size: 高さ5〜12cm
+    appearance: >-
+      蜂の巣状に深く窪んだ網目の傘。色は黄土色から淡い褐色で、
+      窪みの底は影になり網目の稜はわずかに明るい。
+      柄は白く太く、表面に細かい粒状のざらつきがある。全体が中空。
+    vessel: 焼締の筒型花入に一本、口元に細かい砂を敷く
+    accent: 桜の小枝をひと枝
+    note: 生食は中毒を起こす。加熱が必須の種
+
+  - id: benichawantake
+    name: ベニチャワンタケ
+    latin: Sarcoscypha coccinea
+    months: [2, 3, 4]
+    habitat: 材上生
+    edibility: 食不適
+    size: 径1〜5cm
+    appearance: >-
+      深紅の椀。内側は鮮やかな緋色でなめらかに光を受け、
+      外側は白い微毛に覆われて淡く霞む。縁はわずかに内へ巻く。
+      朽ちた枝から短い柄で数個が寄り添って出る。
+    vessel: 黒漆の平盆に、苔のついた朽ち枝をひとつ横たえる
+    accent: 残雪を思わせる白砂をひとつまみ
+    wet: true
+
+  - id: harushimeji
+    name: ハルシメジ
+    latin: Entoloma sepium
+    months: [4, 5]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘3〜8cm
+    appearance: >-
+      灰白色から淡い黄土色の傘。中央がやや盛り上がり、湿ると色が濃くなる。
+      ひだは白から肉色へ移る。柄は白く中実でまっすぐ。
+    vessel: 粉引の浅鉢に砂を敷き、数本を間を空けて立てる
+    accent: 梅の小枝
+
+  # ---------------------------------------------------------------- 梅雨
+  - id: kikurage
+    name: キクラゲ
+    latin: Auricularia auricula-judae
+    months: [6, 7, 9, 10]
+    habitat: 材上生
+    edibility: 可食
+    size: 径2〜6cm
+    appearance: >-
+      耳の形に波打つ半透明の褐色。濡れるとゼラチン質に膨らんで
+      内側から光を通し、縁が柔らかく垂れる。表面は細かい毛に覆われ灰色を帯びる。
+    vessel: 黒釉の水盤に浅く水を張り、濡れた朽ち枝を一本沈める
+    accent: 青苔をひとかたまり
+    wet: true
+
+  - id: kinugasatake
+    name: キヌガサタケ
+    latin: Phallus indusiatus
+    months: [6, 7, 8]
+    habitat: 地上生
+    edibility: 可食
+    size: 高さ15〜20cm
+    appearance: >-
+      白い柄の先に暗緑色の粘液をまとった笠。笠の縁から純白のレース状の網が
+      鐘のように広がり、下へ垂れる。網目は細かく、光を透かす。
+      柄は白く中空で、根元に白い袋が残る。
+    vessel: 背の高い白磁の一輪挿しに一本、足元に濡れた黒土
+    accent: 竹の葉を一枚
+    note: 早朝に伸び、昼には崩れる。一日限りの花
+
+  - id: tamogitake
+    name: タモギタケ
+    latin: Pleurotus citrinopileatus
+    months: [6, 7, 8]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘2〜6cm
+    appearance: >-
+      鮮やかな硫黄色から山吹色の傘。漏斗状にくぼみ、縁は薄く波打つ。
+      白いひだが柄へ長く垂れる。株立ちで、大小が重なり合って出る。
+    vessel: 鉄釉の平鉢に、ニレの朽ち木をひとかけ
+    accent: 夏草の穂を一本
+
+  # ---------------------------------------------------------------- 夏
+  - id: tamagotake
+    name: タマゴタケ
+    latin: Amanita caesareoides
+    months: [7, 8, 9]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘6〜15cm
+    appearance: >-
+      鮮やかな朱赤の傘。表面はなめらかで、縁に放射状の条線がはっきり走る。
+      幼菌は白い卵形の袋を破って出る。柄は黄色に赤褐色のだんだら模様、
+      上部に黄色い膜質のつばが垂れる。ひだは鮮やかな黄色。
+    vessel: 黒釉の浅い水盤に剣山、根元に杉苔を敷く
+    accent: 落ち葉を一枚
+    note: テングタケ属には猛毒種が多く、見分けは易しくない
+
+  - id: aitake
+    name: アイタケ
+    latin: Russula virescens
+    months: [7, 8, 9]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘5〜12cm
+    appearance: >-
+      青緑色の傘。表面の薄い皮が亀甲状に細かくひび割れ、
+      割れ目から白い肉が覗いて緑と白のまだらになる。
+      ひだと柄は純白で、柄は太く短い。
+    vessel: 白萩釉の粉引鉢に、細かい砂を平らに敷く
+    accent: 青楓をひと葉
+
+  - id: beninaginatatake
+    name: ベニナギナタタケ
+    latin: Clavulinopsis miyabeana
+    months: [7, 8, 9, 10]
+    habitat: 地上生
+    edibility: 食不適
+    size: 高さ5〜13cm
+    appearance: >-
+      朱赤から橙色の、先の尖った細い棒が何本も地から直立する。
+      表面はなめらかで、わずかに縦にねじれる。先端は色が淡く、
+      根元へゆくほど濃い。傘もひだもない。
+    vessel: 黒い平皿に苔を薄く張り、数本を間隔を変えて立てる
+    accent: なし
+
+  # ---------------------------------------------------------------- 秋
+  - id: matsutake
+    name: マツタケ
+    latin: Tricholoma matsutake
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘8〜20cm
+    appearance: >-
+      淡い褐色の傘に、濃褐色の繊維状の鱗片が放射状に走る。
+      幼菌は饅頭形で縁が内へ巻き、白い膜で柄とつながる。
+      柄は太く硬く、つばより上は白くなめらか、下は傘と同じ繊維模様。
+    vessel: 桐の白木の盆に、赤松の落ち葉を薄く敷く
+    accent: 赤松の小枝
+
+  - id: honshimeji
+    name: ホンシメジ
+    latin: Lyophyllum shimeji
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘3〜8cm
+    appearance: >-
+      灰褐色の傘。中央が濃く周縁は淡い。柄は白く、根元が太く膨らんで
+      大根のような形になる。数本が根元で寄り合って株をつくる。
+    vessel: 伊賀焼の浅鉢に黒土を敷き、株のまま据える
+    accent: 栗の落ち葉
+
+  - id: murasakishimeji
+    name: ムラサキシメジ
+    latin: Lepista nuda
+    months: [10, 11]
+    habitat: 落葉上
+    edibility: 可食
+    size: 傘5〜10cm
+    appearance: >-
+      全体が青紫から藤色。傘はなめらかで湿ると濃く、乾くと褪せて灰色を帯びる。
+      ひだも柄も同じ紫で、柄の根元には白い菌糸が綿のように絡む。
+    vessel: 灰釉の浅い鉢に、落ち葉を重ねて敷く
+    accent: 照葉の小枝
+
+  - id: uramurasaki
+    name: ウラムラサキ
+    latin: Laccaria amethystina
+    months: [9, 10, 11]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘1〜3cm
+    appearance: >-
+      鮮やかな青紫の小さな傘。乾くと白っぽく褪せ、湿ると濃い紫に戻る。
+      ひだは厚く粗く、傘より濃い紫。柄は細く繊維質でねじれる。
+    vessel: 黒い小皿に苔を張り、数本を散らすように立てる
+    accent: なし
+    wet: true
+
+  - id: kurorappatake
+    name: クロラッパタケ
+    latin: Craterellus cornucopioides
+    months: [8, 9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 高さ5〜10cm
+    appearance: >-
+      黒から灰黒色のラッパ。上部が大きく開いて縁が不規則に波打ち、
+      中は根元まで空洞になって落ち込む。外側は灰色で粉を吹いたよう。
+      薄く、光にかざすと縁が透ける。
+    vessel: 白磁の平鉢に、黒い小石を数個
+    accent: なし
+
+  - id: anzutake
+    name: アンズタケ
+    latin: Cantharellus cibarius
+    months: [7, 8, 9]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘3〜8cm
+    appearance: >-
+      卵黄色から杏色。傘は不規則に波打ち、中央がくぼんで漏斗状になる。
+      裏はひだではなく、厚く低い稜が柄へ向かって枝分かれしながら垂れる。
+      全体がしっかりと厚く、縁は裂ける。
+    vessel: 焼締の浅鉢に砂を敷き、三本を高さを変えて立てる
+    accent: ブナの落ち葉
+
+  - id: hanaiguchi
+    name: ハナイグチ
+    latin: Suillus grevillei
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘5〜12cm
+    appearance: >-
+      赤褐色から栗色の傘。表面は強い粘液に覆われてぬらぬらと光り、
+      雨を受けると糸を引く。裏は黄色い細かな管孔。
+      柄は黄色く、上部に褐色のつばが残る。
+    vessel: 黒釉の水盤に浅く水を張り、カラマツの落ち葉を散らす
+    accent: カラマツの小枝
+    wet: true
+
+  - id: koutake
+    name: コウタケ
+    latin: Sarcodon aspratus
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘10〜20cm
+    appearance: >-
+      黒褐色の大きな傘が漏斗状にくぼみ、表面は粗い鱗片が
+      めくれ上がって瓦を重ねたようになる。裏は灰色の細かい針が密生して垂れる。
+      乾くと黒く、強い香りを放つ。
+    vessel: 鉄鉢にひとつ、周りに何も置かない
+    accent: なし
+
+  - id: houkitake
+    name: ホウキタケ
+    latin: Ramaria botrytis
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 可食
+    size: 高さ10〜15cm
+    appearance: >-
+      白い太い根元から珊瑚のように何度も枝分かれし、
+      枝先だけが淡い紅紫に染まる。全体は象牙色で、枝は密に立ち上がる。
+    vessel: 黒漆の盆にひとつ、下に白砂を薄く敷く
+    accent: なし
+
+  - id: yamabushitake
+    name: ヤマブシタケ
+    latin: Hericium erinaceus
+    months: [9, 10, 11]
+    habitat: 材上生
+    edibility: 可食
+    size: 径5〜20cm
+    appearance: >-
+      純白の塊から、長い針が無数に垂れ下がる。針は根元で太く先へ細り、
+      滝のように流れる。古くなると先から黄ばむ。傘もひだもない。
+    vessel: 黒釉の水盤に、ブナの朽ち木を一本横たえる
+    accent: なし
+
+  - id: nametake
+    name: ナメコ
+    latin: Pholiota microspora
+    months: [10, 11]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘2〜8cm
+    appearance: >-
+      黄褐色から茶褐色の傘が、厚い透明な粘液にすっぽり包まれて強く光る。
+      幼菌は半球形で色が濃い。株立ちで大小が重なり、
+      粘液が隣の傘へ糸を引く。柄にも粘液をまとう。
+    vessel: 黒釉の水盤に水を張り、ブナの朽ち木をひとかけ沈める
+    accent: 青苔
+    wet: true
+
+  - id: tsukiyotake
+    name: ツキヨタケ
+    latin: Omphalotus japonicus
+    months: [9, 10]
+    habitat: 材上生
+    edibility: 毒
+    size: 傘10〜25cm
+    appearance: >-
+      半円形の傘が朽ち木から横向きに張り出す。紫褐色から暗褐色で、
+      表面に細かい鱗片が散る。ひだは白く幅広く、暗闇でほのかに青白く光る。
+      柄の付け根の肉を裂くと黒い染みがある。
+    vessel: 黒い平盆に、ブナの朽ち木を一本斜めに据える
+    accent: なし
+    note: 日本で中毒が最も多い種のひとつ。シイタケやヒラタケとよく誤られる
+
+  - id: benitengutake
+    name: ベニテングタケ
+    latin: Amanita muscaria
+    months: [9, 10]
+    habitat: 地上生
+    edibility: 毒
+    size: 傘8〜20cm
+    appearance: >-
+      深い緋色の傘に、白い角錐状のいぼが点々と散る。いぼは不規則で、
+      雨が続くと流れ落ちて地色が覗く。縁には短い条線。
+      柄は白く、上部に白い膜質のつばが垂れ、根元は球状に膨らんで
+      白い鱗片の輪が段をなす。ひだは白い。
+    vessel: 白樺の白木を輪切りにした台にひとつ
+    accent: 白樺の落ち葉
+    note: 神経系に作用する毒を含む
+
+  - id: dokutsurutake
+    name: ドクツルタケ
+    latin: Amanita virosa
+    months: [8, 9, 10]
+    habitat: 地上生
+    edibility: 猛毒
+    size: 傘6〜15cm
+    appearance: >-
+      全体が純白。傘はなめらかで絹のような光沢があり、
+      中央がわずかに盛り上がる。柄は白く、表面にささくれ立った鱗片が
+      輪状に並ぶ。上部に大きな白い膜のつばが垂れ、根元は袋状のつぼに包まれる。
+    vessel: 黒漆の盆にひとつ、ほかに何も置かない
+    accent: なし
+    note: 数本で成人が死に至る。日本で最も危険な種のひとつ
+
+  - id: tsuchiguri
+    name: ツチグリ
+    latin: Astraeus hygrometricus
+    months: [9, 10, 11]
+    habitat: 地上生
+    edibility: 食不適
+    size: 径2〜4cm
+    appearance: >-
+      厚い外皮が星形に六〜十片へ裂けて反り返り、中央に灰褐色の球が残る。
+      外皮の内側は亀甲状にひび割れて淡い褐色。乾くと閉じ、濡れると開く。
+      球の頂に小さな穴があり、そこから煙のように胞子を吹く。
+    vessel: 黒い平皿に乾いた砂を敷き、ひとつ置く
+    accent: なし
+
+  - id: sugihiratake
+    name: スギヒラタケ
+    latin: Pleurocybella porrigens
+    months: [9, 10]
+    habitat: 材上生
+    edibility: 毒
+    size: 傘2〜6cm
+    appearance: >-
+      純白から乳白色の、耳形から扇形の薄い傘。柄はほとんどなく、
+      朽ち木から直に重なり合って出る。縁は薄く波打ち、
+      光にかざすと透ける。ひだは細かく、付け根へ集まる。
+    vessel: 黒釉の平鉢に、杉の朽ち木をひとかけ
+    accent: 杉の葉
+    note: かつて食用とされたが、急性脳症の報告により食用不可とされた
+
+  # ---------------------------------------------------------------- 晩秋から冬
+  - id: mukitake
+    name: ムキタケ
+    latin: Sarcomyxa serotina
+    months: [10, 11]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘5〜12cm
+    appearance: >-
+      半円形の傘が朽ち木から横に張り出す。暗緑色から黄褐色で、
+      表面に短い毛が密生してビロードのよう。
+      皮が一枚の膜としてむける。ひだは白く密。
+    vessel: 鉄釉の平鉢に、ブナの朽ち木を一本
+    accent: 落ち葉を一枚
+
+  - id: enokitake
+    name: エノキタケ
+    latin: Flammulina velutipes
+    months: [11, 12, 1, 2, 3]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘2〜8cm
+    appearance: >-
+      黄褐色から茶褐色の小さな傘。粘液をまとってぬらりと光る。
+      柄は細く、上は淡く下へゆくほど黒褐色になり、
+      表面は短いビロード状の毛に覆われる。株立ちで束になって出る。
+      野生のものは栽培品と違い、傘が開き色が濃い。
+    vessel: 黒釉の水盤に水を張り、エノキの朽ち株をひとかけ
+    accent: 南天の赤い実
+    wet: true
+
+  - id: hiratake
+    name: ヒラタケ
+    latin: Pleurotus ostreatus
+    months: [11, 12, 1, 2, 3]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘5〜15cm
+    appearance: >-
+      扇形から半円形の厚い傘。灰色から暗青灰色で、
+      若いうちは青みが強く、育つと淡い鼠色に褪せる。
+      白いひだが短い柄へ長く垂れる。数枚が瓦を重ねるように段をなす。
+    vessel: 黒い平盆に、朽ち木を一本横たえる
+    accent: 枯れた薄の穂
+
+  - id: shirokikurage
+    name: シロキクラゲ
+    latin: Tremella fuciformis
+    months: [6, 7, 9, 10, 11]
+    habitat: 材上生
+    edibility: 可食
+    size: 径3〜8cm
+    appearance: >-
+      半透明の白い花弁が幾重にも重なり、ゼラチン質にふるえる。
+      光を通して芯まで明るく、縁は薄く波打つ。
+      乾くと縮んで硬い塊になる。
+    vessel: 黒漆の平盆に水を薄く張り、白く浮かべる
+    accent: なし
+    wet: true
+
+  - id: kawaratake
+    name: カワラタケ
+    latin: Trametes versicolor
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 食不適
+    size: 傘2〜6cm
+    appearance: >-
+      薄く硬い半円形の傘が、瓦を重ねるように幾重にも重なって出る。
+      表面に黒・藍・茶・灰白の細い同心円の帯が交互に並び、
+      短いビロード状の毛に覆われる。裏は白く細かい管孔。
+    vessel: 黒い平盆に、苔のついた朽ち木を一本
+    accent: なし
+
+  - id: hiirotake
+    name: ヒイロタケ
+    latin: Pycnoporus coccineus
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 食不適
+    size: 傘2〜8cm
+    appearance: >-
+      鮮やかな朱色から緋色の、薄く硬い半円形の傘。
+      表面はなめらかで、わずかに同心円の皺が走る。
+      裏も同じ朱色で、細かい管孔が並ぶ。古くなると褪せて橙になる。
+    vessel: 白磁の平鉢に、灰色の枯れ枝を一本
+    accent: なし
+
+  - id: fuyuyamatake
+    name: フユヤマタケ
+    latin: Hygrophorus hypothejus
+    months: [11, 12, 1]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘3〜6cm
+    appearance: >-
+      オリーブ褐色の傘が強い粘液に覆われて光る。中央は暗く、
+      縁は淡い。ひだは黄色く厚く粗い。柄も粘液をまとい、
+      下部が鮮やかな黄色になる。霜が降りてから出る。
+    vessel: 黒釉の浅い水盤に、松の落ち葉を薄く敷く
+    accent: 松の小枝
+    wet: true
+
+  # ---------------------------------------------------------------- 晩秋から冬
+  - id: shimofurishimeji
+    name: シモフリシメジ
+    latin: Tricholoma portentosum
+    months: [10, 11, 12]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘4〜10cm
+    appearance: >-
+      灰黒色から灰褐色の傘。中央がやや円錐状に突出し、
+      放射状の黒い繊維紋が走る。湿ると弱いぬめりを帯びて光る。
+      ひだは白く、古いものは淡い黄色を帯びる。柄は白く中実でやや太い。
+    vessel: 灰釉の浅鉢に、細かい砂を平らに敷く
+    accent: 松の小枝
+    note: 霜が降りるころに出る。灰色のテングタケ類と紛れやすい
+
+  - id: hatakeshimeji
+    name: ハタケシメジ
+    latin: Lyophyllum decastes
+    months: [9, 10, 11]
+    habitat: 地上生
+    edibility: 可食
+    size: 傘5〜10cm
+    appearance: >-
+      灰褐色の傘。中央が濃く、縁へゆくほど淡い。表面はなめらかで、
+      古くなると縁が波打つ。数本が根元で太く束になって立つ。
+      ひだは白く密。柄は白く硬く、下へゆくほど太る。
+    vessel: 粉引の浅鉢に砂を敷き、束のまま一株を据える
+    accent: 吾亦紅を一本
+
+  - id: kuritake
+    name: クリタケ
+    latin: Hypholoma lateritium
+    months: [9, 10, 11]
+    habitat: 材上生
+    edibility: 可食
+    size: 傘3〜8cm
+    appearance: >-
+      栗皮色から赤褐色の傘。中央が濃く、縁は淡く、
+      白い綿毛状の被膜の切れ端が縁にまばらに残る。
+      ひだは白から灰紫褐色へ移る。柄は上が白く下が褐色。切株に束生する。
+    vessel: 黒漆の平盆に、苔のついた切株の片をひとつ
+    accent: 照葉の小枝
+    note: 毒のニガクリタケと紛れやすい。味も形も近い
+
+  - id: nigakuritake
+    name: ニガクリタケ
+    latin: Hypholoma fasciculare
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 毒
+    size: 傘2〜5cm
+    appearance: >-
+      硫黄色の傘。中央だけが帯褐色に濃く、縁は黄色いまま。
+      ひだは初め硫黄色で、胞子が熟すと暗いオリーブ褐色に変わる。
+      柄は細く黄色く、下部は褐色。朽木に密に束生する。
+    vessel: 鉄釉の筒型花入に、朽木の片を添えて束のまま
+    accent: なし
+    note: 噛むと強く苦い。死亡例のある毒きのこ
+
+  - id: suehirotake
+    name: スエヒロタケ
+    latin: Schizophyllum commune
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 食不適
+    size: 径1〜3cm
+    appearance: >-
+      白から灰白色の小さな扇。表面は密な粗毛に覆われ、
+      縁は細かく裂ける。裏のひだは放射状に走り、
+      一枚ずつ縦に割れて反り返る。乾くと縮み、濡れると開く。
+    vessel: 黒漆の平盆に、乾いた枯れ枝を一本横たえる
+    accent: なし
+    wet: true
+    note: ごく稀にヒトに感染する。胞子を吸い込まないこと
+
+  - id: tsuriganetake
+    name: ツリガネタケ
+    latin: Fomes fomentarius
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 食不適
+    size: 径5〜15cm
+    appearance: >-
+      灰色から灰褐色の硬い蹄形。上面に同心円の浅い段が幾重にも走り、
+      古い層ほど濃く、新しい縁はわずかに明るい。
+      下面は平らな灰褐色で、細かい管孔が一面に並ぶ。木質で重い。
+    vessel: 信楽の大ぶりな鉄鉢に、白樺の枝をひと枝据える
+    accent: なし
+
+  - id: kofukisarunokoshikake
+    name: コフキサルノコシカケ
+    latin: Ganoderma applanatum
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 食不適
+    size: 径10〜20cm
+    appearance: >-
+      半円形の硬い棚。上面は灰褐色で、熟すと褐色の胞子の粉を
+      うっすらかぶって指で触ると跡が残る。同心円の起伏が走る。
+      下面は白く平滑で、触れたところだけ褐色に変わる。
+    vessel: 黒い鉄鉢に、朽ちかけた幹の片を一つ据える
+    accent: なし
+
+  - id: aragekikurage
+    name: アラゲキクラゲ
+    latin: Auricularia cornea
+    months: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+    habitat: 材上生
+    edibility: 可食
+    size: 径3〜10cm
+    appearance: >-
+      耳の形に波打つ杯状。表面は灰褐色の短い毛に覆われてビロードのように
+      くすみ、裏は褐色でなめらかに光る。濡れるとゼラチン質に膨らんで
+      縁が柔らかく垂れ、乾くと黒く縮んで硬くなる。
+    vessel: 黒釉の水盤に浅く水を張り、濡れた朽ち枝を一本沈める
+    accent: 青苔をひとかたまり
+    wet: true
+
+  - id: tamakikurage
+    name: タマキクラゲ
+    latin: Exidia uvapassa
+    months: [12, 1, 2, 3, 4]
+    habitat: 材上生
+    edibility: 食不適
+    size: 径1〜2cm
+    appearance: >-
+      半透明の淡褐色の小さな球が、枯れ枝に葡萄の房のように連なる。
+      内側から光を通し、表面は濡れて艶やかに光る。
+      乾くと黒く縮んで枝の皮のように張りつく。
+    vessel: 黒漆の平盆に、濡れた細い枯れ枝を一本横たえる
+    accent: 残雪を思わせる白砂をひとつまみ
+    wet: true

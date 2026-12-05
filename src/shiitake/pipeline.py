@@ -1,6 +1,6 @@
 """1日ぶんの処理をまとめるオーケストレーション。
 
-generate: 気象取得 → 成長計算 → 画像生成 → ポエム → キャプション → 下書き保存
+generate: 気象取得 → 種を選ぶ → 役枝を配る → 画像生成 → キャプション → 下書き保存
 publish : 下書きを読み、画像をアップロードして Instagram へ投稿
 """
 
@@ -11,13 +11,12 @@ import json
 from pathlib import Path
 from typing import Any
 
+from . import species as species_mod
 from . import state as state_mod
-from .caption import build_caption
+from .caption import build_alt_text, build_caption
 from .config import OUT_DIR, load_config
-from .growth import DayResult, advance
 from .imagery import render_day
-from .poem import generate_poem
-from .publisher import post_to_instagram, upload
+from .species import Arrangement
 from .weather import DayWeather, fetch_series
 
 
@@ -30,49 +29,54 @@ def generate(
     skip_api: bool = False,
     force: bool = False,
     cfg: dict | None = None,
+    species_id: str | None = None,
 ) -> dict[str, Any]:
     cfg = cfg or load_config()
     site = cfg["site"]
     target = target or dt.date.today()
     date_str = target.isoformat()
 
-    if not force and state_mod.already_processed(date_str):
-        raise RuntimeError(
-            f"{date_str} はすでに処理済みです。やり直すなら --force を付けてください。"
-        )
+    if state_mod.already_processed(date_str):
+        if not force:
+            raise RuntimeError(
+                f"{date_str} はすでに処理済みです。やり直すなら --force を付けてください。"
+            )
+        state_mod.drop_from(date_str)
 
-    # 1) 気象
+    # 1) 気象。濡れ具合・光・種の選定に効く
+    window = int(cfg.get("arrangement", {}).get("weather_window_days", 3))
     series = fetch_series(
         site["latitude"], site["longitude"], site["timezone"], target,
-        past_days=max(7, cfg["growth"]["rain_window_days"] + 2),
+        past_days=max(7, window + 2),
     )
     weather: DayWeather = series[-1]
 
-    # 2) 成長
-    # force のときは履歴を巻き戻してから進める（advance の二重適用を防ぐ）
-    st = state_mod.rewind_to(date_str) if force else state_mod.load_state()
-    if not force and st.get("last_date") == date_str:
-        raise RuntimeError(f"state が既に {date_str} まで進んでいます。--force を検討してください。")
-    state_before = dict(st)
-    result: DayResult = advance(series, st, cfg["growth"], cfg["stages"])
+    # 2) その日の一作を決める
+    arr: Arrangement = species_mod.select(
+        date_str, weather, cfg,
+        history=state_mod.history_before(date_str),
+        species_id=species_id,
+    )
 
     # 3) 画像
+    #
+    # 前日の画像は参照に渡さない。日ごとに種も器も替わるので、前日を見せると
+    # 昨日の花材を引きずってしまう。構図の固定はベース写真とマスクが担う。
     out_dir = out_dir_for(date_str)
-    reference = state_mod.previous_image(date_str)
-    image_meta = render_day(result, weather, cfg, out_dir, reference=reference, skip_api=skip_api)
+    image_meta = render_day(arr, weather, cfg, out_dir, skip_api=skip_api)
 
-    # 4) ポエム＆キャプション
-    poem = generate_poem(result, weather, cfg)
-    caption = build_caption(result, weather, cfg, poem)
+    # 4) キャプション（生花の作品札にならう）
+    caption = build_caption(arr, weather, cfg)
+    alt_text = build_alt_text(arr, weather, cfg)
 
     # 5) 下書きとして保存
     draft = {
         "date": date_str,
         "site": site,
         "weather": weather.as_dict(),
-        "growth": result.as_dict(),
-        "poem": poem,
+        "arrangement": arr.as_dict(),
         "caption": caption,
+        "alt_text": alt_text,
         "image_path": image_meta["image_path"],
         "image_note": image_meta["note"],
         "published": False,
@@ -83,15 +87,15 @@ def generate(
     )
     (out_dir / "caption.txt").write_text(caption, encoding="utf-8")
 
-    state_mod.save_state(st)
     state_mod.append_history(
         {
             "date": date_str,
-            "poem": poem,
+            "species_id": arr.species["id"],
+            "name": arr.name,
+            "style_label": arr.style_label,
             "image_path": image_meta["image_path"],
-            "state_before": state_before,
-            "state_after": dict(st),
-            **result.as_dict(),
+            "arrangement": arr.as_dict(),
+            "weather": weather.as_dict(),
         }
     )
     return draft
@@ -105,6 +109,8 @@ def load_draft(date: str) -> dict[str, Any]:
 
 
 def publish(date: str, cfg: dict | None = None) -> dict[str, Any]:
+    from .publisher import post_to_instagram, upload
+
     cfg = cfg or load_config()
     draft = load_draft(date)
     if draft.get("published"):
@@ -121,7 +127,7 @@ def publish(date: str, cfg: dict | None = None) -> dict[str, Any]:
             "config.yaml の publish.uploader を github_raw か s3 にしてください。"
         )
 
-    result = post_to_instagram(image_url, draft["caption"])
+    result = post_to_instagram(image_url, draft["caption"], alt_text=draft.get("alt_text"))
 
     draft["image_url"] = image_url
     draft["publish_result"] = result

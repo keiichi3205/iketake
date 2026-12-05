@@ -1,16 +1,17 @@
-"""OpenAI Images API を使った定点観測画像の生成と合成。
+"""OpenAI Images API を使った「生ける」画像の生成と合成。
 
-定点性の担保
-------------
-毎日まったく同じ構図にするため、次の二段構えを取る。
+構図を変えないということ
+------------------------
+生茸は成長日記ではないので、日ごとに変わるのは生けたものだけでよい。
+変わらないのは次の二層で担保する。
 
-1. **マスク編集**  ベース写真とマスクを `/v1/images/edits` に渡し、
-   マスクの白い領域（＝しいたけが出る範囲）だけを描き替えさせる。
+1. **マスク編集**  舞台の写真とマスクを `/v1/images/edits` に渡し、
+   マスクの白い領域（＝器と花材が据わる範囲）だけを描き替えさせる。
 2. **ローカル再合成**  返ってきた画像を、マスク境界をぼかしたうえで
-   ベース写真に貼り戻す。マスク外は元写真のピクセルがそのまま残るので、
-   袋のしわ・背景・光の当たり方が日によってブレない。
+   舞台写真に貼り戻す。マスク外は元写真の画素がそのまま残るので、
+   背景・卓・光の当たり方が日によってブレない。
 
-これにより「同じ菌床を毎日同じ位置から撮っている」感触が出る。
+器は種に合わせて替わる。替わってよいのはマスクの内側だけである。
 """
 
 from __future__ import annotations
@@ -25,7 +26,7 @@ import requests
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 
 from .config import env, resolve
-from .growth import DayResult
+from .species import Arrangement
 from .weather import DayWeather
 
 API_URL = "https://api.openai.com/v1/images/edits"
@@ -40,154 +41,131 @@ FONT_CANDIDATES = [
 
 
 # --------------------------------------------------------------------------
-# プロンプト組み立て（生茸＝いけばなとしてのしいたけ）
-
-
-def _season_accent(date: str, cfg: dict) -> str:
-    """その月に生けられている添え。月のあいだは同じものが据えられている。"""
-    year, month = int(date[:4]), int(date[5:7])
-    for group in cfg.get("season_accents", []):
-        if month in group.get("months", []):
-            items = group.get("items") or []
-            if items:
-                return items[(year * 12 + month) % len(items)]
-    return ""
-
-
-def _size_phrase(result: DayResult) -> str:
-    if result.dormant:
-        return "きのこはまだ一本も出ていない"
-    return (
-        f"傘の直径はおよそ{result.cap_diameter_mm:.0f}mm、"
-        f"軸の長さはおよそ{result.stem_length_mm:.0f}mm、全部で{result.count}本"
-    )
-
-
-def _arrangement_phrase(result: DayResult) -> str:
-    """いけばなの骨格（真・副・体）で子実体の配置を指示する。"""
-    n = result.count
-    if n <= 2:
-        return "一本が高く立ち、もう一本が低く手前に伏せる。二本は決して並ばない"
-    if n <= 4:
-        return (
-            "最も高い一本が全体の軸となり、それを受けるように中くらいの一本が斜めに出て、"
-            "低い一本が手前に伏せる。三本の高さと向きはすべて異なる"
-        )
-    return (
-        "最も高い一本を頂点に、高さの違う数本が木口と樹皮から放射状に出ている。"
-        "互いに重ならず、それぞれの傘が独立して見える。全体の輪郭は左右非対称"
-    )
-
-
-def _opening_phrase(result: DayResult) -> str:
-    o = result.cap_opening
-    if o <= 0.02:
-        return "傘は完全に内側へ巻き込まれ、まだ膜が張っている"
-    if o < 0.35:
-        return "傘の縁がわずかにほどけはじめ、内巻きが緩んでいる"
-    if o < 0.75:
-        return "傘が半分ほど開き、ひだが斜めから見える"
-    return "傘がほぼ水平に開き、白いひだがはっきり見えている"
-
-
-def _thickness_phrase(result: DayResult) -> str:
-    t = result.thickness
-    if t > 0.7:
-        return (
-            "低温でゆっくり育ったため傘は厚く半球状に盛り上がり、"
-            "濃い焦茶の地に、中心寄りだけ白い亀裂が不規則に入っている"
-        )
-    if t > 0.4:
-        return "傘はやや肉厚で、濃い茶褐色の地に白い鱗片がまばらに点在している"
-    return "傘は薄めで、表面はなめらかな明るい褐色"
-
-
-def _weather_phrase(weather: DayWeather, result: DayResult) -> str:
-    bits = []
-    if weather.is_rainy:
-        bits.append("木口と樹皮がしっとり濡れ、水盤の水面がわずかに揺れている")
-    elif weather.humidity_mean < 55:
-        bits.append("木口が乾き気味で、苔の色がやや褪せている")
-    else:
-        bits.append("木口がうっすら湿っている")
-
-    if weather.is_snowy:
-        bits.append("外は雪で、光は青白く硬さを失っている")
-    elif weather.is_frost:
-        bits.append("冷えた朝の、澄んで張りつめた光")
-    elif weather.sunshine_hours >= 5:
-        bits.append("斜めから差す明るい光で、影の輪郭がやや締まっている")
-    else:
-        bits.append("曇天の、ごく柔らかい拡散光")
-    return "。".join(bits)
+# プロンプト組み立て
 
 
 def _flat(cfg: dict, key: str) -> str:
     return " ".join(str(cfg["image"].get(key, "")).split())
 
 
-def build_prompt(result: DayResult, weather: DayWeather, cfg: dict) -> str:
-    icfg = cfg["image"]
-    scene = " ".join(str(icfg.get("scene", "")).split())
-    style = " ".join(str(icfg.get("style", "")).split())
+_KAKEI_PHRASE = {
+    "直立型": (
+        "主枝はほぼ垂直に立ち、器の口の中央より少し後ろに据わる。"
+        "全体は上へ伸びる姿にまとめる"
+    ),
+    "傾斜型": (
+        "主枝は大きく手前へ傾き、器の口から斜めに出る。"
+        "重心を低く、流れのある姿にまとめる"
+    ),
+    "観水型": (
+        "全体を低く構え、花材は水面に臨むように伏せる。"
+        "水面を広く見せ、器の水際と映り込みが画の一部になる"
+    ),
+}
+
+
+def _yakueda_phrase(arr: Arrangement) -> str:
+    """いけばなの役枝（主枝・客枝・中間枝）として本数と寸法を指示する。"""
+    lines = [
+        f"全部で{arr.count}本を生ける。",
+        f"主枝は最も高い一本で、立ち上がりの高さはおよそ{arr.shushi_cm:.0f}cm。",
+        f"客枝は主枝の三分の一ほど（およそ{arr.kyakushi_cm:.0f}cm）の小さな一本で、"
+        "前へ四十五度ほど倒して低く手前に置く。",
+    ]
+    if arr.chukanshi:
+        lines.append(
+            f"残りの{arr.chukanshi}本が中間枝で、左右へ主枝の半ばを越えず、"
+            "高さは主枝を、前後は客枝を越えない。"
+        )
+    lines.append(
+        "三者の高さ・傾き・向きはすべて異なり、互いに重ならない。"
+        "一列に並べたり、等間隔に置いたりしないこと。"
+    )
+    return "".join(lines)
+
+
+def _wet_phrase(arr: Arrangement, weather: DayWeather) -> str:
+    if arr.wet:
+        return (
+            "採ってきたばかりで濡れている。表面に水の膜と細かな水滴が残り、"
+            "濡れた部分だけが光を返して色が濃い。水際にも水滴がひとつ落ちている"
+        )
+    if weather.humidity_mean < 55:
+        return "乾いた日の姿。表面はつや消しで、縁がわずかに締まっている"
+    return "うっすら湿っているが、濡れてはいない"
+
+
+def _light_phrase(weather: DayWeather) -> str:
+    if weather.is_snowy:
+        return "外は雪で、光は青白く硬さを失っている"
+    if weather.is_frost:
+        return "冷えた朝の、澄んで張りつめた光"
+    if weather.is_rainy:
+        return "雨の日の、湿って重い拡散光。影はほとんど出ない"
+    if weather.sunshine_hours >= 5:
+        return "斜めから差す明るい光で、影の輪郭がやや締まっている"
+    return "曇天の、ごく柔らかい拡散光"
+
+
+def build_prompt(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
+    stage = _flat(cfg, "stage")
+    arranging = _flat(cfg, "arranging")
     realism = _flat(cfg, "realism")
     photographic = _flat(cfg, "photographic")
-    accent = _season_accent(result.date, cfg)
-    cultivar = cfg["cultivar"]["name"]
+    style = _flat(cfg, "style")
 
-    if result.dormant:
-        body = f"{scene} 原木からはきのこが一本も出ていない。木口の年輪と樹皮の質感だけが見える。"
-    else:
-        body = (
-            f"{scene} 品種は{cultivar}のしいたけ。原木の木口と樹皮から子実体が出ている。"
-            f"{_size_phrase(result)}。{_arrangement_phrase(result)}。"
-            f"{_opening_phrase(result)}。{_thickness_phrase(result)}。\n"
-            "しいたけの色: 傘の表面は茶色〜濃い茶褐色（白いきのこではない）。"
-            "幼菌ほど色が濃く球形に近い。傘の裏のひだは白〜クリーム色。軸は白く太い。\n"
-            f"{realism}"
-        )
+    appearance = " ".join(str(arr.species.get("appearance", "")).split())
+    habitat = str(arr.species.get("habitat", ""))
 
-    if accent:
+    body = (
+        f"{stage}\n"
+        f"器: {arr.vessel}。この器に替えること。\n"
+        f"花材: {arr.name}（{arr.latin}）。{habitat}のキノコ。\n"
+        f"姿: {appearance}\n"
+        f"{arr.style_label}として生ける。{_KAKEI_PHRASE[arr.kakei]}。\n"
+        f"{_yakueda_phrase(arr)}\n"
+        f"{_wet_phrase(arr, weather)}。\n"
+    )
+    if arr.accent:
         body += (
-            f"\n添え: 水盤の脇に生けられているのは{accent}だけ。"
-            "前の季節の草花はすでに取り除かれており、他の草木を足さないこと。"
-            "主役はあくまできのこで、添えは脇に静かに控える。"
+            f"添え: {arr.accent}。添えはこれだけで、他の草木を足さないこと。"
+            "主役はキノコで、添えは脇に静かに控える。\n"
         )
 
     return (
-        f"{body}\n{_weather_phrase(weather, result)}。\n"
-        "重要: 元画像の構図・カメラ位置・焦点距離・背景・水盤の形と位置・光の向きを"
-        "一切変えないこと。原木の位置と傾き、木口の年輪、樹皮の割れ方もそのまま保つこと。"
-        "変更してよいのは、原木から出るきのこの有無・大きさ・開き具合、添えの草木、"
-        "そして濡れ具合だけ。\n"
-        f"{style} {photographic} "
-        "文字・ロゴ・ウォーターマーク・人物・手・イラスト調の表現を一切入れないこと。"
+        f"{body}{arranging}\n"
+        f"{realism}\n"
+        f"{_light_phrase(weather)}。{style} {photographic}\n"
+        "絶対に変えないもの: 元画像のカメラ位置・画角・焦点距離・背景のグラデーション・"
+        "卓の木目と水平線・光の向きと影の落ちる方向・画面全体の余白の取り方。"
+        "替えてよいのは、卓に置かれた器と、そこに生けられた花材だけ。\n"
+        "文字・ロゴ・ウォーターマーク・人物・手・札・イラスト調の表現を一切入れないこと。"
+        "栽培のための菌床・ビニール袋・栽培キット・プランター・鉢植えの土を写さないこと。"
     )
 
 
-def build_refine_prompt(result: DayResult, weather: DayWeather, cfg: dict) -> str:
+def build_refine_prompt(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     """第2パス用。
 
     「描き直す」と指示すると造形まで作り変えてしまうので、
     「同じ被写体を、より高解像度のカメラで撮り直した一枚」と枠を与える。
     足すのは前の解像度で潰れていた微細構造だけ、と範囲を限る。
     """
-    cultivar = cfg["cultivar"]["name"]
-    wet = "表面と亀裂の内側に水滴が残り、" if weather.is_rainy else ""
+    appearance = " ".join(str(arr.species.get("appearance", "")).split())
+    wet = "表面に残る水の膜と水滴、" if arr.wet else ""
     return (
-        f"これは{cultivar}のしいたけを写した写真である。"
+        f"これは{arr.name}（{arr.latin}）を生けて写した写真である。"
         "同じ被写体・同じ瞬間を、より高解像度のカメラで撮り直した一枚に置き換えること。\n"
-        "絶対に変えないもの: きのこの本数・位置・大きさ・向き・傾き・傘の輪郭と全体の色調。"
-        "原木の位置と傾き、木口の年輪、樹皮の割れ、水盤、苔、添えの草木、背景、"
-        "光の向きと影の落ち方。新しいきのこを足さない。既にあるものを消さない。\n"
+        f"この種の姿: {appearance}\n"
+        "絶対に変えないもの: キノコの本数・位置・大きさ・向き・傾き・輪郭と全体の色調。"
+        "器の形と位置、水際、添えの草木、背景、光の向きと影の落ち方。"
+        "新しいキノコを足さない。既にあるものを消さない。\n"
         "足すのは、前の解像度では潰れていた微細構造だけ:\n"
-        "・傘表面の、つや消しで乾いた革のようななめらかさ。"
+        "・傘や子実体の表面の、つや消しでなめらかな質感。"
         "粒が揃って並ぶフェルト状の質感にはしないこと\n"
-        "・亀裂は線ではなく裂け目として。幅と深さがあり、隙間から淡いクリーム色の肉が覗き、"
-        "縁は毛羽立ち、底にはわずかな影が落ちる\n"
-        "・ひだは一枚ずつ独立したエッジを持ち、柄のきわでわずかに湾曲して付く\n"
-        "・柄の縦に走る繊維筋と、基部に絡む菌糸・樹皮の屑\n"
-        f"・{wet}傘の縁の欠け、虫が入った小さな穴、乗った木屑などの小さな不完全さ\n"
+        "・ひだ・管孔・しわは一枚ずつ独立した稜を持ち、柄のきわでわずかに湾曲して付く\n"
+        "・柄の縦に走る繊維筋と、基部に絡む菌糸・土・落葉の屑\n"
+        f"・{wet}縁の欠け、虫が入った小さな穴、乗った土粒などの小さな不完全さ\n"
         f"{_flat(cfg, 'realism')}\n"
         f"{_flat(cfg, 'photographic')} "
         "過度なシャープネス・HDR調の誇張・彩度の持ち上げを行わないこと。"
@@ -211,8 +189,8 @@ def load_base(cfg: dict) -> Image.Image:
     path = resolve(cfg["image"]["base_image"])
     if not path.exists():
         raise FileNotFoundError(
-            f"ベース画像が見つかりません: {path}\n"
-            "菌床ブロックの写真を assets/base/bed.png に置いてください。"
+            f"舞台のベース画像が見つかりません: {path}\n"
+            "`python scripts/make_stage.py` で作れます。"
         )
     size = int(cfg["image"]["size"].split("x")[0])
     return _square(Image.open(path).convert("RGB"), size)
@@ -375,25 +353,19 @@ def refine_detail(
     img: Image.Image,
     base: Image.Image,
     mask: Image.Image,
-    result: DayResult,
+    arr: Arrangement,
     weather: DayWeather,
     cfg: dict,
     out_dir: Path,
 ) -> Image.Image:
-    """椎茸の部分だけを拡大して描き直し、細部の密度を上げる。
+    """生けた花材の部分だけを拡大して描き直し、細部の密度を上げる。
 
-    いけばな構図では椎茸が画面の2割ほどしか占めないため、1024px の生成では
-    椎茸に割り当たる画素が足りず、造形がのっぺりする。切り出して等倍に近い
+    いけばな構図では花材が画面の2割ほどしか占めないため、1024px の生成では
+    花材に割り当たる画素が足りず、造形がのっぺりする。切り出して等倍に近い
     解像度で描き直してから戻すことで、拡大に耐える質感になる。
     """
     rcfg = cfg["image"].get("refine") or {}
-    if not rcfg.get("enabled") or result.dormant:
-        return img
-
-    # 原基やピンヘッドの日は椎茸がほとんど写らない。拡大して描き直させると
-    # 「無いものを足す」方向に働きやすいので、ある程度育ってから走らせる。
-    if result.cap_diameter_mm < float(rcfg.get("min_cap_mm", 8.0)):
-        print(f"[image] 第2パスは見送り（傘 {result.cap_diameter_mm:.0f}mm）")
+    if not rcfg.get("enabled"):
         return img
 
     gen_px = int(cfg["image"]["size"].split("x")[0])
@@ -402,7 +374,7 @@ def refine_detail(
     print(f"[image] 第2パス: 切り出し {side}px を {gen_px}px へ（拡大 {gen_px / side:.2f}倍）")
 
     crop = img.crop(box).resize((gen_px, gen_px), Image.LANCZOS)
-    prompt = build_refine_prompt(result, weather, cfg)
+    prompt = build_refine_prompt(arr, weather, cfg)
     (out_dir / "refine_prompt.txt").write_text(prompt, encoding="utf-8")
 
     try:
@@ -472,7 +444,7 @@ def stamp_date(img: Image.Image, text: str) -> Image.Image:
 
 
 def render_day(
-    result: DayResult,
+    arr: Arrangement,
     weather: DayWeather,
     cfg: dict,
     out_dir: Path,
@@ -484,7 +456,7 @@ def render_day(
     icfg = cfg["image"]
     base = load_base(cfg)
     mask = load_mask(cfg, base.size[0])
-    prompt = build_prompt(result, weather, cfg)
+    prompt = build_prompt(arr, weather, cfg)
     (out_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
 
     if skip_api:
@@ -496,7 +468,7 @@ def render_day(
         generated.save(out_dir / "raw_generated.png")
         final = composite(base, generated, mask, cfg)
         note = "openai images.edits + ローカル再合成"
-        refined = refine_detail(final, base, mask, result, weather, cfg, out_dir)
+        refined = refine_detail(final, base, mask, arr, weather, cfg, out_dir)
         if refined is not final:
             final = refined
             note += " + 拡大第2パス"
@@ -504,12 +476,17 @@ def render_day(
     out_size = int(icfg.get("output_size", 1080))
     final = final.resize((out_size, out_size), Image.LANCZOS)
     if icfg.get("date_stamp", True):
-        final = stamp_date(final, result.date)
+        final = stamp_date(final, arr.date)
 
     image_path = out_dir / "post.jpg"
     final.save(image_path, format="JPEG", quality=92, subsampling=0)
 
-    meta = {"prompt": prompt, "image_path": str(image_path), "note": note}
+    meta = {
+        "prompt": prompt,
+        "image_path": str(image_path),
+        "note": note,
+        "arrangement": arr.as_dict(),
+    }
     (out_dir / "image_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
     )

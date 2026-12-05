@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-05",
+  "site": {
+    "name": "石川県輪島市三井町",
+    "short_name": "奥能登・輪島",
+    "latitude": 37.331,
+    "longitude": 136.935,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-05",
+    "temp_max": 15.2,
+    "temp_min": 10.8,
+    "temp_mean": 12.9,
+    "humidity_mean": 82.3,
+    "humidity_min": 71.0,
+    "precipitation_mm": 10.0,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 2.6666666666666665,
+    "sunshine_hours": 3.4,
+    "weather_code": 63,
+    "weather_ja": "雨"
+  },
+  "arrangement": {
+    "date": "2026-12-05",
+    "species_id": "enokitake",
+    "name": "エノキタケ",
+    "latin": "Flammulina velutipes",
+    "edibility": "可食",
+    "style": "盛花",
+    "kakei": "観水型",
+    "style_label": "盛花・観水型",
+    "vessel": "黒釉の水盤に水を張り、エノキの朽ち株をひとかけ",
+    "accent": "南天の赤い実",
+    "shushi_cm": 8.0,
+    "kyakushi_cm": 2.9,
+    "chukanshi": 3,
+    "count": 5,
+    "wet": true,
+    "notes": [
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "生茸（いけたけ）　十二月五日　小雪\n\n花材　エノキタケ　Flammulina velutipes\n　　　南天の赤い実\n花器　黒釉の水盤に水を張り、エノキの朽ち株をひとかけ\n花型　盛花・観水型（二種生け）\n\n配り　主枝　エノキタケを一本、低く構え、水面へ臨ませる（8.0cm）\n　　　客枝　主枝の三分の一を前へ四十五度（2.9cm）\n　　　中間枝　三本。高さは主枝を、前後は客枝を越えぬよう\n\n席　　石川県輪島市三井町　2026年12月5日\n空　　雨　10.8〜15.2℃　湿度82%　降水10.0mm\n\n食毒　可食\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、 奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。 野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#エノキタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #輪島 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒釉の水盤に水を張り、エノキの朽ち株をひとかけにエノキタケを5本生けた、盛花・観水型のいけばな。濡れて艶がある。南天の赤い実を添えている。背景は暗く、斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/Users/oonokeiichi/キノコ/out/2026-12-05/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-05T10:48:57"
+}

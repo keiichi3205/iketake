@@ -1,4 +1,4 @@
-name: daily-shiitake
+name: daily-iketake
 
 # 毎日 06:00 JST に下書きを生成し、承認用の Issue を立てる。
 on:
@@ -19,7 +19,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: shiitake-daily
+  group: iketake-daily
   cancel-in-progress: false
 
 jobs:
@@ -60,10 +60,10 @@ jobs:
 
       - name: 成果物をコミット
         run: |
-          git config user.name  "shiitake-bot"
-          git config user.email "shiitake-bot@users.noreply.github.com"
+          git config user.name  "iketake-bot"
+          git config user.email "iketake-bot@users.noreply.github.com"
           git add state out
-          git diff --staged --quiet || git commit -m "観測 ${{ steps.d.outputs.date }}"
+          git diff --staged --quiet || git commit -m "生茸 ${{ steps.d.outputs.date }}"
           git push
 
       - name: 承認用 Issue を作成
@@ -86,4 +86,4 @@ jobs:
           gh issue create \
             --title "生茸 $DATE 投稿承認" \
             --body-file /tmp/body.md \
-            --label shiitake-draft
+            --label iketake-draft
