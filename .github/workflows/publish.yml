@@ -1,0 +1,108 @@
+name: publish-shiitake
+
+# 承認Issueに /post とコメントされたら投稿する。/regenerate なら作り直す。
+on:
+  issue_comment:
+    types: [created]
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: shiitake-publish
+  cancel-in-progress: false
+
+jobs:
+  act:
+    # Issue（PRではない）かつ shiitake-draft ラベル付きのみ
+    if: >-
+      github.event.issue.pull_request == null &&
+      contains(join(github.event.issue.labels.*.name, ','), 'shiitake-draft') &&
+      (startsWith(github.event.comment.body, '/post') ||
+       startsWith(github.event.comment.body, '/regenerate'))
+    runs-on: ubuntu-latest
+    steps:
+      - name: コメント主の権限を確認
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PERM=$(gh api "repos/${{ github.repository }}/collaborators/${{ github.event.comment.user.login }}/permission" --jq .permission)
+          echo "権限: $PERM"
+          case "$PERM" in admin|write|maintain) ;; *) echo "権限不足のため中止"; exit 1 ;; esac
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - run: |
+          python -m pip install --upgrade pip
+          pip install requests Pillow PyYAML python-dotenv
+
+      - name: Issueタイトルから日付を取り出す
+        id: d
+        env:
+          TITLE: ${{ github.event.issue.title }}
+        run: |
+          DATE=$(echo "$TITLE" | grep -oE '[0-9]{4}-[0-9]{2}-[0-9]{2}' | head -1)
+          if [ -z "$DATE" ]; then echo "日付を特定できません: $TITLE"; exit 1; fi
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
+
+      # ---------------- 投稿 ----------------
+      - name: Instagram へ投稿
+        if: startsWith(github.event.comment.body, '/post')
+        env:
+          PYTHONPATH: src
+          DRY_RUN: "0"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          IG_ACCESS_TOKEN: ${{ secrets.IG_ACCESS_TOKEN }}
+          GITHUB_REPO: ${{ github.repository }}
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python -m shiitake.cli publish --date "${{ steps.d.outputs.date }}"
+
+      # ---------------- 作り直し ----------------
+      - name: 下書きを作り直す
+        if: startsWith(github.event.comment.body, '/regenerate')
+        env:
+          PYTHONPATH: src
+          DRY_RUN: "1"
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+          python -m shiitake.cli generate --date "${{ steps.d.outputs.date }}" --force
+
+      - name: 結果をコミット
+        run: |
+          git config user.name  "shiitake-bot"
+          git config user.email "shiitake-bot@users.noreply.github.com"
+          git add state out
+          git diff --staged --quiet || git commit -m "${{ startsWith(github.event.comment.body, '/post') && '投稿' || '再生成' }} ${{ steps.d.outputs.date }}"
+          git push
+
+      - name: Issue を更新
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.d.outputs.date }}
+        run: |
+          if [ "${{ startsWith(github.event.comment.body, '/post') }}" = "true" ]; then
+            gh issue comment "${{ github.event.issue.number }}" --body "投稿しました（$DATE）。"
+            gh issue close "${{ github.event.issue.number }}"
+          else
+            IMG="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.event.repository.default_branch }}/out/$DATE/post.jpg?v=$(date +%s)"
+            {
+              echo "作り直しました。"
+              echo
+              echo "![post]($IMG)"
+              echo
+              echo '```'
+              cat "out/$DATE/caption.txt"
+              echo '```'
+            } > /tmp/c.md
+            gh issue comment "${{ github.event.issue.number }}" --body-file /tmp/c.md
+          fi

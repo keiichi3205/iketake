@@ -1,0 +1,89 @@
+name: daily-shiitake
+
+# 毎日 06:00 JST に下書きを生成し、承認用の Issue を立てる。
+on:
+  schedule:
+    - cron: "0 21 * * *"   # 21:00 UTC = 06:00 JST
+  workflow_dispatch:
+    inputs:
+      date:
+        description: "生成する日付 (YYYY-MM-DD、空なら今日)"
+        required: false
+      skip_api:
+        description: "OpenAI を呼ばずに流れだけ確認する"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: shiitake-daily
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: 依存関係
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests Pillow PyYAML python-dotenv
+
+      - name: 日本語フォント
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq fonts-noto-cjk
+
+      - name: 日付を決める
+        id: d
+        run: |
+          DATE="${{ inputs.date }}"
+          if [ -z "$DATE" ]; then DATE=$(TZ=Asia/Tokyo date +%F); fi
+          echo "date=$DATE" >> "$GITHUB_OUTPUT"
+
+      - name: 下書きを生成
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          PYTHONPATH: src
+          DRY_RUN: "1"
+        run: |
+          python -m shiitake.cli generate \
+            --date "${{ steps.d.outputs.date }}" \
+            ${{ inputs.skip_api && '--skip-api' || '' }}
+
+      - name: 成果物をコミット
+        run: |
+          git config user.name  "shiitake-bot"
+          git config user.email "shiitake-bot@users.noreply.github.com"
+          git add state out
+          git diff --staged --quiet || git commit -m "観測 ${{ steps.d.outputs.date }}"
+          git push
+
+      - name: 承認用 Issue を作成
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DATE: ${{ steps.d.outputs.date }}
+        run: |
+          IMG="https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/out/$DATE/post.jpg"
+          {
+            echo "![post]($IMG)"
+            echo
+            echo '```'
+            cat "out/$DATE/caption.txt"
+            echo '```'
+            echo
+            echo "---"
+            echo "この内容で投稿してよければ、このIssueに \`/post\` とコメントしてください。"
+            echo "やり直すなら \`/regenerate\` とコメントしてください。"
+          } > /tmp/body.md
+          gh issue create \
+            --title "しいたけ観測 $DATE 投稿承認" \
+            --body-file /tmp/body.md \
+            --label shiitake-draft

@@ -1,0 +1,25 @@
+# 秘密情報
+.env
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# macOS
+.DS_Store
+
+# 生成物のうち、履歴として残さないもの
+# （out/ 自体は残す。post.jpg を raw.githubusercontent.com で配信するため）
+out/**/raw_*.png
+out/**/openai_response.json
+out/comparison.jpg
+out/arc.jpg
+out/zoom.jpg
+out/pass*.jpg
+out/detail_compare.jpg
+
+# 取り直せるもの
+state/weather_cache/
+assets/base/mask_preview.png

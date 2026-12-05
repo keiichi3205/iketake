@@ -1,0 +1,7 @@
+requests>=2.32
+Pillow>=10.4
+PyYAML>=6.0
+python-dotenv>=1.0
+
+# uploader に s3 を選ぶときだけ必要
+# boto3>=1.34
