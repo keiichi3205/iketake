@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>プライバシーポリシー ／ 生茸（いけたけ）</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0 auto; padding: 4rem 1.5rem 6rem; max-width: 42rem;
+    background: #f4f2ef; color: #2e2b28;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    line-height: 1.9; font-size: 16px;
+  }
+  h1 { font-size: 1.35rem; font-weight: normal; letter-spacing: .12em; margin: 0 0 .4rem; }
+  .sub { color: #8a837c; font-size: .82rem; letter-spacing: .1em; margin: 0 0 3rem; }
+  h2 {
+    font-size: .95rem; font-weight: normal; letter-spacing: .08em;
+    margin: 2.8rem 0 .6rem; padding-bottom: .4rem; border-bottom: 1px solid #ded8d0;
+  }
+  p, li { font-size: .92rem; }
+  ul { padding-left: 1.2rem; }
+  li { margin: .3rem 0; }
+  a { color: #5c5248; }
+  footer { margin-top: 4rem; color: #8a837c; font-size: .78rem; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<h1>プライバシーポリシー</h1>
+<p class="sub">生茸（いけたけ）／ iketake</p>
+
+<p>
+生茸は、日本に実在するキノコを生花の作法で生けた画像を生成し、運営者自身の
+Instagram アカウントへ毎日一作ずつ投稿する、個人の制作です。
+本ポリシーは、この仕組みが扱うデータについて記します。
+</p>
+
+<h2>収集しない情報</h2>
+<p>
+本サイトは静的なページだけで構成されています。閲覧者の個人情報を収集しません。
+Cookie を設置せず、アクセス解析も広告も置いていません。
+閲覧者から問い合わせフォーム等で情報を受け取ることもありません。
+</p>
+
+<h2>Meta のAPIを使う目的</h2>
+<p>
+運営者自身が保有する Instagram プロアカウントへ、生成した画像とキャプションを
+投稿するためだけに使用します。他者のアカウントは扱いません。
+</p>
+<ul>
+  <li>取得する権限は、アカウントの基本情報の参照（instagram_basic）と、
+      コンテンツの投稿（instagram_content_publish）のみです</li>
+  <li>他の利用者の情報、フォロワーの情報、ダイレクトメッセージ、
+      コメントの取得や保存は行いません</li>
+</ul>
+
+<h2>アクセストークンの取り扱い</h2>
+<p>
+投稿に用いるアクセストークンは、運営者のローカル環境の設定ファイルと、
+GitHub Actions の暗号化シークレットにのみ保管します。
+公開リポジトリには含めず、第三者へ提供・販売・共有しません。
+</p>
+
+<h2>第三者提供</h2>
+<p>
+取得した情報を第三者へ提供することはありません。
+投稿処理のために Meta Platforms および OpenAI のAPIへ通信しますが、
+送信するのは生成した画像とそのキャプションのみです。
+</p>
+
+<h2 id="deletion">データの削除について</h2>
+<p>
+本件で保有するデータは、運営者自身のアカウントのアクセストークンのみです。
+削除を希望する場合、または連携の解除を求める場合は、次のいずれかで行えます。
+</p>
+<ul>
+  <li>Instagram アプリの「設定 → ウェブサイトのアクセス許可」から当該アプリの連携を解除する</li>
+  <li><a href="https://github.com/keiichi3205/iketake/issues">GitHub の Issues</a> から連絡する</li>
+</ul>
+<p>
+連携を解除した時点でトークンは無効になり、投稿は行われなくなります。
+運営者側に保管されたトークンも、要請を受けた場合は速やかに破棄します。
+</p>
+
+<h2>生成画像について</h2>
+<p>
+投稿される画像はすべてAIによって生成したものであり、実在する作品の写真ではありません。
+実在する地名の気象データを参照していますが、そこに記録された栽培や採取の事実を
+示すものではありません。投稿には毎回その旨を明記しています。
+</p>
+<p>
+掲載するキノコには毒を持つ種も含まれます。可食・有毒の別を毎回記載していますが、
+野生のキノコの同定は図鑑の記述だけでは行えません。
+本作を根拠に採取・摂食を行わないでください。
+</p>
+
+<h2>改定</h2>
+<p>
+本ポリシーを改定した場合は、このページを更新します。
+変更の履歴は <a href="https://github.com/keiichi3205/iketake">公開リポジトリ</a> から辿れます。
+</p>
+
+<footer>
+最終更新 2026年12月5日 ／ <a href="./">生茸</a>
+</footer>
+
+</body>
+</html>

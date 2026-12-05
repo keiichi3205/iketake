@@ -1,19 +1,35 @@
 # Instagram へ投稿するまでの手順
 
-この仕組みは **Instagram API with Instagram Login**（ホスト: `graph.instagram.com`）を使う。
-Facebook ページを作らなくてよく、自分の持っているアカウントへ投稿するだけなら
-App Review も要らない経路である。
+この仕組みは **Instagram API with Unified Login**（統合ログイン、
+ホスト: `graph.facebook.com`）を使う。
 
-所要はだいたい30分。Meta の管理画面は呼び名がよく変わるので、
-ボタンの文言が違っていても「Instagram」「API setup with Instagram login」の
-あたりを探せばたどり着く。
+以前は Instagram ログインによる経路（`graph.instagram.com`）を使っていたが、
+2026年末の時点で管理画面にこう出るようになった。
+
+> InstagramログインによるAPI設定は、新しいアプリでは利用できません。
+> 代わりに、アプリは統合ログインを使用したAPI設定を使用します。
+
+つまり新しいアプリでは統合ログインしか選べない。Instagram ログイン経路との違いは
+四点だけで、やることの筋は変わらない。
+
+- **ビジネスポートフォリオが必要**（Facebook ページは不要のまま）
+- 認可に **ログイン設定ID（config_id）** を渡す
+- 受け取るのが **システムユーザーアクセストークン**。既定のテンプレートでは
+  「トークンは期限切れになりません」と書かれている。60日ごとの更新が要らない
+- 権限の名前が `instagram_basic` / `instagram_content_publish`
+
+所要はだいたい40分。Meta の管理画面は公式文書より先に変わるので、
+文言が食い違っていたら**画面のほうを信じる**。
 
 ---
 
 ## 0. 前提
 
-- Instagram のアカウントが **プロアカウント**（ビジネスまたはクリエイター）であること
+- Instagram のアカウントが **プロアカウント**（ビジネスまたはクリエイター）で、
+  かつ**公開**であること
   アプリの 設定 → アカウントの種類とツール → プロアカウントに切り替える
+- **ビジネスポートフォリオ**を一つ持っていること
+  <https://business.facebook.com/> で作る。アカウントを作る操作なので自分で行う
 - 投稿する画像を**公開URLで配れること**
   Meta 側が画像を取りに来るため。既定では GitHub の public リポジトリに
   コミットして `raw.githubusercontent.com` から配る（`publish.uploader: github_raw`）
@@ -23,53 +39,66 @@ App Review も要らない経路である。
 ## 1. Meta のアプリを作る
 
 1. <https://developers.facebook.com/apps/> を開き、**アプリを作成**
-2. ユースケースは **「Instagram API」系**（「Instagram へのアクセスを許可する」などと
-   表示される）を選ぶ。ビジネスポートフォリオの紐付けを求められたら作って紐付ける
-3. 作成後、**App Dashboard → Instagram → API setup with Instagram login**
-   → **3. Set up Instagram business login → Business login settings** を開く
-   （公式文書がこのパスで案内している画面）
+2. **アプリの詳細** — アプリ名と連絡先メール
+3. **ユースケース** — 左のフィルタを「すべて」にして
+   **「Instagramでメッセージとコンテンツを管理」** を選ぶ
+   （「その他」の中にはない。公式文書の "Other → Business" は古い）
+4. **ビジネスポートフォリオ** — 持っているものを選ぶ。必須
+5. 作成後、左メニューの **Instagram → API設定**
 
-この画面に、以降で使う値が全部ある。
+## 2. ログイン設定を作る
 
-| 画面の表示 | .env の名前 |
-|---|---|
-| Instagram app ID | `IG_APP_ID` |
-| Instagram app secret | `IG_APP_SECRET` |
+**Instagram → API設定** の画面で、上の選択肢が
+「Instagram API（統合ログイン）」になっていることを確かめる。
 
-## 2. リダイレクトURIを登録する
-
-同じ **Business login settings** の **OAuth redirect URIs** に次を登録して保存する。
+1. **1. ビジネス向けFacebookログインを設定する** の
+   **新しい設定を作成** を押す
+2. 「ログイン設定の詳細を確認」が出たら **テンプレートから作成**
+3. できた設定の **設定ID** を控える → `.env` の `IG_CONFIG_ID`
+4. 同じ画面の **リダイレクトURL** に、自分の到達できるURLを入れて保存する
 
 ```
-https://localhost/
+https://keiichi3205.github.io/iketake/
 ```
 
-実際にサーバーを立てる必要はない。許可した直後にブラウザが
-`https://localhost/?code=...` へ飛ぶので、そのURLをコピーして使う。
+実際にページが無くてもよい。許可した直後にブラウザがこのURLへ
+`?code=...` を付けて飛ぶので、そのURLをコピーして使うだけである。
+`https://localhost/` は弾かれることがあるので、GitHub Pages のURLが無難。
 
 > 末尾のスラッシュまで含めて、ここで登録した文字列と `.env` の
 > `IG_REDIRECT_URI` が**完全に一致**していないと `redirect_uri` エラーになる。
 
-## 3. 投稿先のアカウントを追加する
+テンプレートは必要以上の権限（`ads_management`、`instagram_manage_messages` など）を
+求めてくる。作成時には外せないが、あとから
+**ビジネス向けFacebookログイン → 設定** で削れる。
+この仕組みが実際に使うのは `instagram_basic` と `instagram_content_publish` だけ。
 
-同じ画面の **Add account**（または Instagram business login の
-「Generate token」の近く）から、投稿したい Instagram アカウントを追加して連携する。
-Standard Access のままでも、ここで追加した自分のアカウントには投稿できる。
+## 3. 投稿先のアカウントを割り当てる
+
+**2. アクセストークンを生成する** で、投稿したい Instagram アカウントを追加する。
+加えて **アプリの役割 → 役割** で、そのアカウントに
+**Instagram テスター** の役割を割り当てる。
+
+自分が持っていてアプリに役割を与えたアカウントへ投稿するだけなら、
+**App Review は要らない**。管理画面の アクセス許可と機能 で
+`instagram_basic` と `instagram_content_publish` が
+**「テスト準備完了」** と表示されていれば、その状態である。
 
 ## 4. `.env` を書く
 
+使うのは **アプリの設定 → ベーシック** にある「アプリID」と「app secret」。
+**Instagram アプリIDとシークレットではない。**公式文書が明記している。
+
+> Use your Meta app ID and app secret, not your Instagram app ID and secret.
+
 ```
-IG_APP_ID=1234567890
-IG_APP_SECRET=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
-IG_REDIRECT_URI=https://localhost/
+IG_APP_ID=29985571227796878
+IG_APP_SECRET=（アプリの設定 → ベーシック の app secret）
+IG_CONFIG_ID=1944686903576904
+IG_REDIRECT_URI=https://keiichi3205.github.io/iketake/
 ```
 
 `.env` は `.gitignore` に入っている。GitHub には絶対に入れないこと。
-
-使う権限（スコープ）は `instagram_business_basic` と
-`instagram_business_content_publish` の二つだけ。コードに書いてある。
-自分が持っていてダッシュボードに追加したアカウントへ投稿するだけなら
-**Standard Access で足りる**（Advanced Access は他人のアカウントを扱う場合）。
 
 ## 5. 認可してトークンを取る
 
@@ -77,20 +106,17 @@ IG_REDIRECT_URI=https://localhost/
 PYTHONPATH=src .venv/bin/python -m shiitake.cli auth
 ```
 
-出てきたURLをブラウザで開き、投稿したいアカウントでログインして許可する。
-`https://localhost/?code=...` に飛んで「このサイトにアクセスできません」と
-出るが、それで正しい。**アドレスバーのURLをまるごとコピー**して次を実行する。
+出てきたURLをブラウザで開き、Facebook でログインして、
+ビジネスポートフォリオと Instagram アカウントを選んで許可する。
+リダイレクト先で「ページが見つかりません」と出るが、それで正しい。
+**アドレスバーのURLをまるごとコピー**して次を実行する。
 
 ```bash
-PYTHONPATH=src .venv/bin/python -m shiitake.cli auth --code "https://localhost/?code=AQB..."
+PYTHONPATH=src .venv/bin/python -m shiitake.cli auth --code "https://keiichi3205.github.io/iketake/?code=AQB..." --save
 ```
 
-長期トークン（約60日）と user ID が表示されるので、`.env` に書き足す。
-
-```
-IG_USER_ID=17841400000000000
-IG_ACCESS_TOKEN=IGAA...
-```
+`--save` を付けると、トークンと user ID を画面に出さずに `.env` へ直に書く。
+付けなければ何も保存しない。
 
 確認する。
 
@@ -126,32 +152,27 @@ PYTHONPATH=src .venv/bin/python -m shiitake.cli publish        # 画像のアッ
 
 ---
 
-## トークンの更新（60日ごと）
-
-長期トークンは60日で切れる。発行から24時間経っていれば更新できる。
-
-```bash
-PYTHONPATH=src .venv/bin/python -m shiitake.cli refresh-token
-gh secret set IG_ACCESS_TOKEN
-```
-
-切らしたら手順5からやり直すだけなので、そこまで神経質にならなくてよい。
-カレンダーに50日後のリマインダを置いておくと楽。
-
----
-
 ## つまずきやすいところ
 
 | 症状 | 原因 |
 |---|---|
-| `redirect_uri` が一致しないと言われる | 登録したURIと `.env` の文字列が違う。末尾のスラッシュまで揃える |
+| ユースケースに Instagram が見つからない | フィルタが「その他」になっている。「すべて」にする |
+| ビジネスポートフォリオが必要と言われる | 統合ログインでは必須。business.facebook.com で作る |
+| ビジネス設定の画面が出ない | ポートフォリオが複数あると選択画面に飛ぶ。一つ選べば開く |
+| リダイレクトURLが保存できない | `https://localhost/` は弾かれる。到達できる https のURLにする |
+| `redirect_uri` が一致しないと言われる | 登録したURLと `.env` の文字列が違う。末尾のスラッシュまで揃える |
 | `code` を渡しても失敗する | 認可コードは発行から1時間で失効し、一度しか使えない。取り直す |
+| トークンは取れたがアカウントが空 | 役割タブで Instagram テスターを割り当てていない |
 | メディア作成で `image_url` を取得できないと言われる | 画像URLが非公開。リポジトリが private だと raw は配信されない |
-| `(#10) Application does not have permission` | アカウントがプロアカウントでない。または Add account で連携していない |
-| 画像が投稿されるが正方形でない | `image.output_size` は 1080 の正方形。Instagram の比率制限内 |
+| `(#10) Application does not have permission` | アカウントがプロアカウントでない。または公開になっていない |
 
 ## この経路で分かっていること
 
+- トークン交換は `GET graph.facebook.com/v27.0/oauth/access_token` に
+  `client_id` `client_secret` `code` の三つだけ。`redirect_uri` も
+  `grant_type` も渡さない（Instagram ログイン経路とは違う）
+- 投稿先のIDは `/me` では**取れない**。`/me` は「ビジネス統合システムユーザー」を
+  指すので、`/me/assigned_instagram_accounts` から取る
 - 画像は**公開到達可能なJPEGのURL**でしか渡せない（Meta がサーバー側で取得する）
 - コンテナを作ってから公開するまで二段階。コンテナが `FINISHED` になるのを待つ
 - `is_ai_generated` を立てて送っている。AI生成であることをプラットフォームにも伝える
@@ -159,5 +180,6 @@ gh secret set IG_ACCESS_TOKEN
 - 24時間の移動枠で **API からの投稿は100件まで**（公式ページ内にカルーセルの項だけ
   50件と書かれた箇所もあり、数字が食い違っている）。1日1件なら関係ない。
   `whoami` で残り枠を確認できる
-- 長期トークンは60日。発行から24時間以上経てば更新でき、更新するとまた60日になる。
-  **60日間一度も更新しないと失効し、以後は更新できない**（手順5からやり直し）
+- システムユーザートークンは、既定のテンプレートでは期限切れにならない。
+  ただしパスワード変更やアプリの権限取り消しで無効になるので、
+  `whoami` が通らなくなったら手順5からやり直す

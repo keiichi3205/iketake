@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生茸（いけたけ）</title>
+<style>
+  :root { color-scheme: light; }
+  body {
+    margin: 0 auto; padding: 5rem 1.5rem 6rem; max-width: 36rem;
+    background: #f4f2ef; color: #2e2b28;
+    font-family: "Hiragino Mincho ProN", "Yu Mincho", serif;
+    line-height: 2; font-size: 16px;
+  }
+  h1 { font-size: 1.5rem; font-weight: normal; letter-spacing: .3em; margin: 0 0 .2rem; }
+  .yomi { color: #8a837c; font-size: .78rem; letter-spacing: .22em; margin: 0 0 3.5rem; }
+  p { font-size: .92rem; }
+  .links { margin-top: 3.5rem; font-size: .85rem; letter-spacing: .06em; }
+  .links a { color: #5c5248; margin-right: 1.4rem; }
+  #code {
+    display: none; margin: 2.5rem 0 0; padding: 1.1rem 1.2rem;
+    background: #e9e4dc; border-left: 3px solid #9a8f80;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: .8rem; line-height: 1.7; word-break: break-all;
+  }
+  #code b { display: block; font-family: inherit; font-weight: normal;
+            color: #6b6258; font-size: .72rem; letter-spacing: .08em;
+            margin-bottom: .5rem; }
+  footer { margin-top: 4.5rem; color: #8a837c; font-size: .75rem; letter-spacing: .06em; }
+</style>
+</head>
+<body>
+
+<h1>生茸</h1>
+<p class="yomi">いけたけ</p>
+
+<p>
+日本に実在するキノコを、生花の作法で毎日一種ずつ生けています。
+その日の奥能登の気象からその日にふさわしい種を選び、種に合わせた器を取り合わせ、
+構図を変えずに一作だけを撮ります。成長の記録ではありません。毎日が別の一作です。
+</p>
+<p>
+画像はすべてAIで生成したもので、実在する作品の写真ではありません。
+採らず、食べず、姿だけを。
+</p>
+
+<div id="code"><b>認可コードを受け取りました</b><span id="codeval"></span></div>
+
+<p class="links">
+  <a href="https://github.com/keiichi3205/iketake">リポジトリ</a>
+  <a href="./privacy.html">プライバシーポリシー</a>
+</p>
+
+<footer>keiichi3205</footer>
+
+<script>
+  var p = new URLSearchParams(location.search).get("code");
+  if (p) {
+    document.getElementById("codeval").textContent = p;
+    document.getElementById("code").style.display = "block";
+  }
+</script>
+
+</body>
+</html>
