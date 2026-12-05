@@ -31,11 +31,11 @@ jobs:
           echo "権限: $PERM"
           case "$PERM" in admin|write|maintain) ;; *) echo "権限不足のため中止"; exit 1 ;; esac
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           ref: ${{ github.event.repository.default_branch }}
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip

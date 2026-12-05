@@ -29,7 +29,12 @@ SYSTEM_PROMPT = """あなたは日本語の短詩を書く人です。
 {style}
 """
 
-USER_TEMPLATE = """今日の観測データ:
+USER_TEMPLATE = """設え:
+いけばなの黒釉の水盤に、コナラの原木を短く輪切りにしたものが一つ据えてある。
+根元に青苔、脇に季節の草木が一本。しいたけはその原木の木口と樹皮から生える。
+菌床・ビニール袋・栽培キットといった言葉は使わないこと。
+
+今日の観測データ:
 - 日付: {date}（観測{day}日目・第{cycle}サイクル）
 - 場所: {site}
 - 天気: {weather_ja} / 平均{temp_mean:.1f}℃（最低{temp_min:.1f}℃ 最高{temp_max:.1f}℃）
@@ -71,7 +76,7 @@ def _clean(text: str, max_lines: int) -> str:
 def _fallback(result: DayResult, weather: DayWeather) -> str:
     """API が使えないときの、気象から組み立てる簡易ポエム。"""
     if result.dormant:
-        return "まだ なにも出ていない\n白い菌糸が\n袋のなかで\n静かに考えている"
+        return "まだ なにも出ていない\n木口の年輪が\n水をすって\n静かに考えている"
     if weather.is_snowy:
         return f"雪の日は\n{result.cap_diameter_mm:.0f}ミリのまま\n急がないことに\n決めた"
     if weather.is_rainy:
