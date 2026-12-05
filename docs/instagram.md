@@ -25,7 +25,9 @@ App Review も要らない経路である。
 1. <https://developers.facebook.com/apps/> を開き、**アプリを作成**
 2. ユースケースは **「Instagram API」系**（「Instagram へのアクセスを許可する」などと
    表示される）を選ぶ。ビジネスポートフォリオの紐付けを求められたら作って紐付ける
-3. 作成後、左メニューの **Instagram → API setup with Instagram login** を開く
+3. 作成後、**App Dashboard → Instagram → API setup with Instagram login**
+   → **3. Set up Instagram business login → Business login settings** を開く
+   （公式文書がこのパスで案内している画面）
 
 この画面に、以降で使う値が全部ある。
 
@@ -36,8 +38,7 @@ App Review も要らない経路である。
 
 ## 2. リダイレクトURIを登録する
 
-同じ画面の **Set up Instagram business login → Business login settings** で、
-**OAuth redirect URI** に次を登録して保存する。
+同じ **Business login settings** の **OAuth redirect URIs** に次を登録して保存する。
 
 ```
 https://localhost/
@@ -64,6 +65,11 @@ IG_REDIRECT_URI=https://localhost/
 ```
 
 `.env` は `.gitignore` に入っている。GitHub には絶対に入れないこと。
+
+使う権限（スコープ）は `instagram_business_basic` と
+`instagram_business_content_publish` の二つだけ。コードに書いてある。
+自分が持っていてダッシュボードに追加したアカウントへ投稿するだけなら
+**Standard Access で足りる**（Advanced Access は他人のアカウントを扱う場合）。
 
 ## 5. 認可してトークンを取る
 
@@ -139,7 +145,7 @@ gh secret set IG_ACCESS_TOKEN
 | 症状 | 原因 |
 |---|---|
 | `redirect_uri` が一致しないと言われる | 登録したURIと `.env` の文字列が違う。末尾のスラッシュまで揃える |
-| `code` を渡しても失敗する | 認可コードは数分で失効する。取り直す |
+| `code` を渡しても失敗する | 認可コードは発行から1時間で失効し、一度しか使えない。取り直す |
 | メディア作成で `image_url` を取得できないと言われる | 画像URLが非公開。リポジトリが private だと raw は配信されない |
 | `(#10) Application does not have permission` | アカウントがプロアカウントでない。または Add account で連携していない |
 | 画像が投稿されるが正方形でない | `image.output_size` は 1080 の正方形。Instagram の比率制限内 |
@@ -150,4 +156,8 @@ gh secret set IG_ACCESS_TOKEN
 - コンテナを作ってから公開するまで二段階。コンテナが `FINISHED` になるのを待つ
 - `is_ai_generated` を立てて送っている。AI生成であることをプラットフォームにも伝える
 - `alt_text` に代替テキストを入れている（キャプションとは別）
-- 24時間あたりの投稿数に上限がある。`whoami` で残り枠を確認できる
+- 24時間の移動枠で **API からの投稿は100件まで**（公式ページ内にカルーセルの項だけ
+  50件と書かれた箇所もあり、数字が食い違っている）。1日1件なら関係ない。
+  `whoami` で残り枠を確認できる
+- 長期トークンは60日。発行から24時間以上経てば更新でき、更新するとまた60日になる。
+  **60日間一度も更新しないと失効し、以後は更新できない**（手順5からやり直し）

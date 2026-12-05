@@ -136,6 +136,9 @@ def build_prompt(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
         f"{body}{arranging}\n"
         f"{realism}\n"
         f"{_light_phrase(weather)}。{style} {photographic}\n"
+        "背景には影・暈し・ビネット・暗がり・backdrop を一切描き加えないこと。"
+        "背景は元画像のなめらかなグラデーションのまま、一様に保つこと。"
+        "影が落ちてよいのは卓の面の上だけで、器のすぐ脇に薄く伸びる程度に留める。\n"
         "絶対に変えないもの: 元画像のカメラ位置・画角・焦点距離・背景のグラデーション・"
         "卓の木目と水平線・光の向きと影の落ちる方向・画面全体の余白の取り方。"
         "替えてよいのは、卓に置かれた器と、そこに生けられた花材だけ。\n"
@@ -304,6 +307,28 @@ def composite(base: Image.Image, generated: Image.Image, mask: Image.Image, cfg:
     return Image.composite(generated, base, blend)
 
 
+def restore_background(
+    img: Image.Image, base: Image.Image, mask: Image.Image, cfg: dict
+) -> Image.Image:
+    """被写体が写っていない画素を、舞台の写真へ戻す。
+
+    マスクは器と花材が入る広さに開けてあるので、その内側には背景も含まれる。
+    モデルはそこへ勝手に陰りやビネットを描き足すことがあり、日によって
+    背景の濃さが変わってしまう。舞台と違うところ＝生けたもの、と見て、
+    それ以外はベース写真の画素に戻せば、背景は毎日まったく同じになる。
+    """
+    icfg = cfg["image"]
+    if not icfg.get("restore_background", True):
+        return img
+    rcfg = dict(icfg.get("refine") or {})
+    rcfg["subject_grow_px"] = int(icfg.get("restore_grow_px", 31))
+    rcfg["subject_feather_px"] = int(icfg.get("restore_feather_px", 18))
+    blend = _subject_blend(img, base, mask, rcfg)
+    if blend is None:
+        return img
+    return Image.composite(img, base, blend)
+
+
 def _squarify(
     x0: float, y0: float, x1: float, y1: float, size: tuple[int, int], min_side: float
 ) -> tuple[int, int, int, int]:
@@ -319,25 +344,49 @@ def _squarify(
     return left, top, left + side_i, top + side_i
 
 
+def _subject_spots(
+    img: Image.Image, base: Image.Image, mask: Image.Image, rcfg: dict
+) -> Image.Image:
+    """ベース画像との差分から「生けたものが写っている画素」を拾う。
+
+    舞台は毎日同じなので、舞台と違うところが器と花材である。
+    収縮→膨張（オープニング）で背景のわずかな揺らぎを落とす。
+    """
+    diff = ImageChops.difference(img.convert("L"), base.convert("L"))
+    diff = ImageChops.multiply(diff, mask)   # マスク外は見ない
+    th = int(rcfg.get("threshold", 30))
+    spots = diff.point(lambda v: 255 if v > th else 0)
+    return spots.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(11))
+
+
+def _subject_blend(
+    img: Image.Image, base: Image.Image, mask: Image.Image, rcfg: dict
+) -> Image.Image | None:
+    """描き直した結果を貼り戻してよい範囲。被写体の周りだけを開ける。
+
+    切り出しを矩形のまま貼り戻すと、モデルが切り出しの中の背景まで
+    描き替えたとき、画面に四角いムラが残る。被写体の輪郭に沿って
+    少しだけ太らせた形で貼れば、背景は元のまま動かない。
+    """
+    spots = _subject_spots(img, base, mask, rcfg)
+    if spots.getbbox() is None:
+        return None
+    grow = int(rcfg.get("subject_grow_px", 21)) | 1   # MaxFilter は奇数のみ
+    blend = spots.filter(ImageFilter.MaxFilter(grow))
+    return blend.filter(ImageFilter.GaussianBlur(int(rcfg.get("subject_feather_px", 12))))
+
+
 def _refine_box(
     img: Image.Image, base: Image.Image, mask: Image.Image, rcfg: dict
 ) -> tuple[int, int, int, int]:
-    """ベース画像との差分から、椎茸が実際に写っている範囲を割り出す。
+    """生けたものが実際に写っている範囲を割り出す。
 
-    固定の切り出しだと、幼菌の日は余白ばかりで拡大が効かず、
-    よく育った日は背の高い個体が切れてしまう。差分を見れば両方を避けられる。
+    固定の切り出しだと、小さな種の日は余白ばかりで拡大が効かず、
+    背の高い日は上が切れてしまう。差分を見れば両方を避けられる。
     """
     w, h = img.size
     min_side = float(rcfg.get("min_side", 0.34)) * min(w, h)
-
-    diff = ImageChops.difference(img.convert("L"), base.convert("L"))
-    # マスクの外（器や背景）の差分は拾わない
-    diff = ImageChops.multiply(diff, mask)
-    th = int(rcfg.get("threshold", 30))
-    spots = diff.point(lambda v: 255 if v > th else 0)
-    # 収縮→膨張（オープニング）。背景のわずかな揺らぎを落とし、椎茸だけを残す。
-    spots = spots.filter(ImageFilter.MinFilter(5)).filter(ImageFilter.MaxFilter(11))
-    bbox = spots.getbbox()
+    bbox = _subject_spots(img, base, mask, rcfg).getbbox()
 
     if bbox is None:
         region = rcfg.get("region", [0.14, 0.30, 0.78, 0.96])
@@ -381,7 +430,9 @@ def refine_detail(
         refined = call_openai_edit(crop, None, prompt, cfg)
         refined = refined.resize((side, side), Image.LANCZOS)
         refined.save(out_dir / "raw_refined.png")
-        return merge_refined(img, base, mask, refined, box, cfg)
+        # 矩形のまま貼ると、切り出しの中の背景まで描き替わって四角いムラが残る。
+        # 被写体（器と花材）の輪郭に沿って貼れば、背景は元のまま動かない。
+        return merge_refined(img, base, mask, refined, box, cfg, subject_only=True)
     except Exception as exc:  # noqa: BLE001 - 第2パスの失敗で1日を落とさない
         print(f"[image] 第2パスに失敗したため1枚目を使います: {exc}")
         return img
@@ -394,17 +445,28 @@ def merge_refined(
     refined: Image.Image,
     box: tuple[int, int, int, int],
     cfg: dict,
+    subject_only: bool = False,
 ) -> Image.Image:
-    """描き直した切り出しを、境界をぼかして元の一枚に戻す。"""
+    """描き直した切り出しを、境界をぼかして元の一枚に戻す。
+
+    subject_only を立てると、矩形ではなく被写体の輪郭に沿って貼る。
+    背景に四角いムラを残さないため、直しのパスではこちらを使う。
+    """
+    rcfg = cfg["image"].get("refine") or {}
     side = box[2] - box[0]
-    feather = int((cfg["image"].get("refine") or {}).get("feather_px", 30))
+    feather = int(rcfg.get("feather_px", 30))
     blend = Image.new("L", (side, side), 0)
     ImageDraw.Draw(blend).rectangle([feather, feather, side - feather, side - feather], fill=255)
     blend = blend.filter(ImageFilter.GaussianBlur(feather))
 
+    if subject_only:
+        limit = _subject_blend(img, base, mask, rcfg)
+        if limit is not None:
+            blend = ImageChops.multiply(blend, limit.crop(box))
+
     merged = img.copy()
     merged.paste(refined, box, blend)
-    # 第2パスが器や背景に触れていても、マスク外はベース画像へ戻す
+    # 描き直しが器や背景に触れていても、マスク外はベース画像へ戻す
     return composite(base, merged, mask, cfg)
 
 
@@ -440,6 +502,80 @@ def stamp_date(img: Image.Image, text: str) -> Image.Image:
 
 
 # --------------------------------------------------------------------------
+# 検品と直し
+
+
+def apply_review(
+    img: Image.Image,
+    base: Image.Image,
+    mask: Image.Image,
+    arr: Arrangement,
+    cfg: dict,
+    out_dir: Path,
+) -> tuple[Image.Image, list[dict[str, Any]]]:
+    """図鑑と照らして検品し、指摘された点だけを直す。
+
+    直しは拡大した切り出しの中だけで行う。全画面を描き直させると
+    構図まで作り変えてしまうため、器と背景には触らせない。
+    """
+    from .review import build_fix_prompt, review_image
+
+    vcfg = cfg.get("review") or {}
+    log: list[dict[str, Any]] = []
+    if not vcfg.get("enabled", True):
+        return img, log
+
+    rounds = int(vcfg.get("max_rounds", 2))
+    gen_px = int(cfg["image"]["size"].split("x")[0])
+    rcfg = cfg["image"].get("refine") or {}
+
+    for i in range(1, rounds + 1):
+        rv = review_image(img, arr, cfg)
+        entry: dict[str, Any] = {"round": i, **rv.as_dict()}
+        if rv.error:
+            print(f"[review] 第{i}巡: {rv.error}")
+        elif rv.ok:
+            print(f"[review] 第{i}巡: 指摘なし")
+        else:
+            for issue in rv.issues:
+                print(f"[review] 第{i}巡: {issue}")
+        log.append(entry)
+
+        if rv.ok or not rv.issues:
+            break
+
+        box = _refine_box(img, base, mask, rcfg)
+        side = box[2] - box[0]
+        crop = img.crop(box).resize((gen_px, gen_px), Image.LANCZOS)
+        prompt = build_fix_prompt(arr, rv.issues, cfg)
+        (out_dir / f"fix_prompt_{i}.txt").write_text(prompt, encoding="utf-8")
+
+        try:
+            fixed = call_openai_edit(crop, None, prompt, cfg)
+            fixed = fixed.resize((side, side), Image.LANCZOS)
+            fixed.save(out_dir / f"raw_fixed_{i}.png")
+            img = merge_refined(img, base, mask, fixed, box, cfg, subject_only=True)
+            entry["applied"] = True
+        except Exception as exc:  # noqa: BLE001 - 直しの失敗で1日を落とさない
+            print(f"[review] 第{i}巡の直しに失敗したため前の一枚を使います: {exc}")
+            entry["applied"] = False
+            entry["error"] = str(exc)
+            break
+
+    # 最後に直しを当てたまま終わった場合、その結果を見届けて記録だけ残す
+    if log and log[-1].get("applied"):
+        final_rv = review_image(img, arr, cfg)
+        print(f"[review] 仕上がりの確認: " +
+              ("指摘なし" if final_rv.ok else " / ".join(final_rv.issues) or final_rv.error))
+        log.append({"round": "final", **final_rv.as_dict(), "applied": False})
+
+    (out_dir / "review.json").write_text(
+        json.dumps(log, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return img, log
+
+
+# --------------------------------------------------------------------------
 # エントリポイント
 
 
@@ -459,6 +595,7 @@ def render_day(
     prompt = build_prompt(arr, weather, cfg)
     (out_dir / "prompt.txt").write_text(prompt, encoding="utf-8")
 
+    review_log: list[dict[str, Any]] = []
     if skip_api:
         final = base.copy()
         note = "skip_api: ベース画像をそのまま使用"
@@ -467,11 +604,19 @@ def render_day(
         generated = call_openai_edit(base, mask, prompt, cfg, references=refs)
         generated.save(out_dir / "raw_generated.png")
         final = composite(base, generated, mask, cfg)
+        final = restore_background(final, base, mask, cfg)
         note = "openai images.edits + ローカル再合成"
         refined = refine_detail(final, base, mask, arr, weather, cfg, out_dir)
         if refined is not final:
             final = refined
             note += " + 拡大第2パス"
+
+        # 出す前にもう一度だけ見る。図鑑と食い違う点は、言葉にできれば直せる。
+        reviewed, review_log = apply_review(final, base, mask, arr, cfg, out_dir)
+        fixes = sum(1 for e in review_log if e.get("applied"))
+        if fixes:
+            final = reviewed
+            note += f" + 検品の直し{fixes}回"
 
     out_size = int(icfg.get("output_size", 1080))
     final = final.resize((out_size, out_size), Image.LANCZOS)
@@ -486,6 +631,7 @@ def render_day(
         "image_path": str(image_path),
         "note": note,
         "arrangement": arr.as_dict(),
+        "review": review_log,
     }
     (out_dir / "image_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
