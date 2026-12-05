@@ -223,7 +223,7 @@ def _shokudoku_lines(arr: Arrangement) -> list[str]:
 
 def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     ccfg = cfg["caption"]
-    title = str(ccfg.get("title_template", "生茸（いけたけ）")).format(
+    title = str(ccfg.get("title_template", "「{sekki}」")).format(
         kanji_date=kanji_date(arr.date),
         sekki=sekki(arr.date),
         date=arr.date,
@@ -239,8 +239,9 @@ def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     disclosure = _ja(ccfg.get("disclosure", ""))
 
     blocks = [
-        # 日付は書かない。季は節気の名だけで示し、西暦は画像の落款に譲る。
-        f"{title}\n{sekki(arr.date)}",
+        # 題は節気の名を鉤括弧で括ったもの一行だけ。日付は書かず、
+        # 何日の作かは画像の隅の落款に譲る。
+        title,
         "\n".join([*_kazai_lines(arr), *_kaki_lines(arr), *_kakei_lines(arr)]),
         "\n".join(_yakueda_lines(arr)),
         "\n".join(_seki_lines(arr, weather, cfg)),
