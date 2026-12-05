@@ -2,17 +2,29 @@
 
 経路について
 ------------
-Instagram には投稿用のAPIが二系統ある。ここでは
-**Instagram API with Instagram Login**（host: graph.instagram.com）を使う。
+**Instagram API with Unified Login**（統合ログイン）を使う。
 
-  * Facebook ページを作らなくてよい
-  * 自分が持っているアカウントに投稿するだけなら App Review が不要
-    （App Dashboard にそのアカウントを追加すれば Standard Access で足りる）
+2026年末の時点で、新しく作った Meta アプリでは
+「Instagram ログインによるAPI設定」が選べなくなっており、管理画面にも
 
-もう一方の Facebook Login 経路（graph.facebook.com）は、Facebook ページの
-作成・連携と Page 権限が必要になるぶん手順が長い。
+    InstagramログインによるAPI設定は、新しいアプリでは利用できません。
+    代わりに、アプリは統合ログインを使用したAPI設定を使用します。
 
-Instagram Graph API は「公開到達可能なJPEGのURL」しか受け付けない
+と出る。統合ログインは Facebook ログイン（ビジネス向け）の上に作られていて、
+Instagram ログイン経路とは次の点が違う。
+
+  * 通信先が graph.instagram.com ではなく **graph.facebook.com**
+  * 認可が www.facebook.com/dialog/oauth で、**config_id**（ログイン設定ID）が要る
+  * 受け取るのが **システムユーザーアクセストークン（SUAT）**。
+    期限は設定しだいで、既定のテンプレートでは「期限切れになりません」
+  * ビジネスポートフォリオが必須。Facebook ページは不要
+  * 権限の名前が instagram_business_* ではなく **instagram_basic /
+    instagram_content_publish**
+
+トークン交換に使うのは **Meta アプリIDとアプリシークレット**であって、
+Instagram アプリIDとシークレットではない。公式文書が明記している。
+
+Instagram は「公開到達可能なJPEGのURL」しか受け付けない
 （Meta 側が画像をcURLで取りにくる）ため、投稿前に画像をどこかへ置く必要がある。
 
   github_raw : リポジトリにコミットし raw.githubusercontent.com で配信（公開リポジトリ必須）
@@ -24,21 +36,18 @@ from __future__ import annotations
 
 import base64
 import json
+import secrets
 import time
 from pathlib import Path
 from typing import Any
 
 import requests
 
-from .config import env, is_dry_run
+from .config import env, is_dry_run, write_env
 
 API_VERSION = "v27.0"
-GRAPH = f"https://graph.instagram.com/{API_VERSION}"
-GRAPH_ROOT = "https://graph.instagram.com"
-OAUTH_AUTHORIZE = "https://www.instagram.com/oauth/authorize"
-OAUTH_TOKEN = "https://api.instagram.com/oauth/access_token"
-
-SCOPES = "instagram_business_basic,instagram_business_content_publish"
+GRAPH = f"https://graph.facebook.com/{API_VERSION}"
+OAUTH_DIALOG = "https://www.facebook.com/dialog/oauth"
 
 
 # --------------------------------------------------------------------------
@@ -84,7 +93,7 @@ def upload_s3(image_path: Path, date: str, cfg: dict) -> str:
 
     scfg = cfg["publish"]["s3"]
     bucket = scfg.get("bucket") or env("S3_BUCKET", required=True)
-    key = f"{scfg.get('prefix', 'shiitake')}/{date}.jpg"
+    key = f"{scfg.get('prefix', 'iketake')}/{date}.jpg"
     boto3.client("s3").upload_file(
         str(image_path), bucket, key, ExtraArgs={"ContentType": "image/jpeg"}
     )
@@ -102,96 +111,110 @@ def upload(image_path: Path, date: str, cfg: dict) -> str | None:
 
 
 # --------------------------------------------------------------------------
-# 認証（Business Login for Instagram）
+# 認証（統合ログイン）
 
 
 def authorize_url() -> str:
-    """ブラウザで開く認可URL。戻ってきたURLの code= を控える。"""
+    """ブラウザで開く認可URL。戻ってきたURLの code= を控える。
+
+    管理画面の「ログインURL」と同じものを組み立てている。
+    """
     app_id = env("IG_APP_ID", required=True)
-    redirect = env("IG_REDIRECT_URI", "https://localhost/")
+    config_id = env("IG_CONFIG_ID", required=True)
+    redirect = env("IG_REDIRECT_URI", required=True)
+    state = secrets.token_urlsafe(12)
     return (
-        f"{OAUTH_AUTHORIZE}?client_id={app_id}"
-        f"&redirect_uri={redirect}"
-        f"&response_type=code&scope={SCOPES}"
+        f"{OAUTH_DIALOG}?client_id={app_id}"
+        f"&config_id={config_id}"
+        f"&redirect_uri={requests.utils.quote(redirect, safe='')}"
+        f"&response_type=code"
+        f"&override_default_response_type=true"
+        f"&state={state}"
+        f"&prompt=login"
     )
 
 
-def exchange_code(code: str) -> dict[str, Any]:
-    """認可コード → 短期トークン → 長期トークン（60日）。"""
-    app_id = env("IG_APP_ID", required=True)
-    secret = env("IG_APP_SECRET", required=True)
-    redirect = env("IG_REDIRECT_URI", "https://localhost/")
-
-    # リダイレクト先のURLをそのまま貼られることが多いので、code を拾えるようにする
+def _clean_code(code: str) -> str:
+    """リダイレクト先のURLをそのまま貼られても code を拾えるようにする。"""
     if "code=" in code:
         code = code.split("code=", 1)[1].split("&", 1)[0]
-    code = code.rstrip("#_").strip()
+    return code.rstrip("#_").strip()
 
-    short = requests.post(
-        OAUTH_TOKEN,
-        data={
+
+def exchange_code(code: str, save: bool = False) -> dict[str, Any]:
+    """認可コード → システムユーザーアクセストークン。
+
+    交換に使うのは Meta アプリIDとアプリシークレット
+    （アプリの設定 → ベーシック）。Instagram アプリIDではない。
+    """
+    app_id = env("IG_APP_ID", required=True)
+    secret = env("IG_APP_SECRET", required=True)
+
+    resp = requests.get(
+        f"{GRAPH}/oauth/access_token",
+        params={
             "client_id": app_id,
             "client_secret": secret,
-            "grant_type": "authorization_code",
-            "redirect_uri": redirect,
-            "code": code,
+            "code": _clean_code(code),
         },
-        timeout=60,
-    )
-    if short.status_code >= 400:
-        raise RuntimeError(f"短期トークンの取得に失敗: {short.status_code} {short.text[:400]}")
-    payload = short.json()
-    # 返り値は {"data": [{...}]} 形式のことも、平坦なこともある
-    entry = (payload.get("data") or [payload])[0]
-    short_token = entry["access_token"]
-    user_id = str(entry.get("user_id", ""))
-
-    long = requests.get(
-        f"{GRAPH_ROOT}/access_token",
-        params={
-            "grant_type": "ig_exchange_token",
-            "client_secret": secret,
-            "access_token": short_token,
-        },
-        timeout=60,
-    )
-    if long.status_code >= 400:
-        raise RuntimeError(f"長期トークンへの交換に失敗: {long.status_code} {long.text[:400]}")
-    data = long.json()
-    return {
-        "access_token": data["access_token"],
-        "expires_in_days": int(data.get("expires_in", 0)) // 86400,
-        "user_id": user_id,
-    }
-
-
-def refresh_token(token: str | None = None) -> dict[str, Any]:
-    """長期トークンを更新する。発行から24時間以上・60日以内であること。"""
-    token = token or env("IG_ACCESS_TOKEN", required=True)
-    resp = requests.get(
-        f"{GRAPH_ROOT}/refresh_access_token",
-        params={"grant_type": "ig_refresh_token", "access_token": token},
         timeout=60,
     )
     if resp.status_code >= 400:
-        raise RuntimeError(f"トークンの更新に失敗: {resp.status_code} {resp.text[:400]}")
+        raise RuntimeError(f"トークンの取得に失敗: {resp.status_code} {resp.text[:400]}")
     data = resp.json()
-    return {
-        "access_token": data["access_token"],
-        "expires_in_days": int(data.get("expires_in", 0)) // 86400,
+    token = data["access_token"]
+
+    accounts = assigned_accounts(token)
+    if not accounts:
+        raise RuntimeError(
+            "トークンは取れましたが、割り当てられた Instagram アカウントがありません。"
+            "管理画面の『2. アクセストークンを生成する』でアカウントを追加し、"
+            "役割タブで Instagram テスターの役割を割り当ててください。"
+        )
+    account = accounts[0]
+
+    result = {
+        "access_token": token,
+        "user_id": str(account["id"]),
+        "username": account.get("username", ""),
+        "accounts": accounts,
+        "expires_in": data.get("expires_in"),
     }
+    if save:
+        path = write_env({"IG_ACCESS_TOKEN": token, "IG_USER_ID": result["user_id"]})
+        result["saved_to"] = str(path)
+    return result
+
+
+def assigned_accounts(token: str | None = None) -> list[dict[str, Any]]:
+    """このトークンで扱える Instagram プロアカウントの一覧。
+
+    統合ログインでは /me は「ビジネス統合システムユーザー」を指すので、
+    投稿先のIDは /me/assigned_instagram_accounts から取る。
+    """
+    token = token or env("IG_ACCESS_TOKEN", required=True)
+    resp = requests.get(
+        f"{GRAPH}/me/assigned_instagram_accounts",
+        params={"fields": "id,username", "access_token": token},
+        timeout=60,
+    )
+    if resp.status_code >= 400:
+        raise RuntimeError(f"アカウントの取得に失敗: {resp.status_code} {resp.text[:400]}")
+    return list(resp.json().get("data") or [])
 
 
 def whoami() -> dict[str, Any]:
-    """トークンが生きているか、どのアカウントかを確かめる。"""
+    """トークンが生きているか、どのアカウントを扱えるかを確かめる。"""
     token = env("IG_ACCESS_TOKEN", required=True)
-    resp = requests.get(
+    me = requests.get(
         f"{GRAPH}/me",
-        params={"fields": "user_id,username,account_type", "access_token": token},
+        params={"fields": "client_business_id", "access_token": token},
         timeout=60,
     )
-    resp.raise_for_status()
-    return resp.json()
+    out: dict[str, Any] = {"accounts": assigned_accounts(token)}
+    if me.status_code < 400:
+        out["business"] = me.json()
+    return out
 
 
 # --------------------------------------------------------------------------

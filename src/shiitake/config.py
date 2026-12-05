@@ -58,5 +58,33 @@ def env(name: str, default: str | None = None, required: bool = False) -> str:
     return value or ""
 
 
+def write_env(updates: dict[str, str]) -> Path:
+    """.env の値を書き換える（無い名前は足す）。
+
+    トークンを端末に出さずに済ませるために使う。コメント行と
+    並び順はそのまま残し、該当する行だけを差し替える。
+    """
+    path = PROJECT_ROOT / ".env"
+    lines = path.read_text(encoding="utf-8").splitlines() if path.exists() else []
+    remaining = dict(updates)
+
+    out: list[str] = []
+    for line in lines:
+        stripped = line.lstrip()
+        if "=" in stripped and not stripped.startswith("#"):
+            name = stripped.split("=", 1)[0].strip()
+            if name in remaining:
+                out.append(f"{name}={remaining.pop(name)}")
+                continue
+        out.append(line)
+
+    for name, value in remaining.items():
+        out.append(f"{name}={value}")
+
+    path.write_text("\n".join(out) + "\n", encoding="utf-8")
+    os.environ.update(updates)
+    return path
+
+
 def is_dry_run() -> bool:
     return env("DRY_RUN", "1").strip().lower() not in {"0", "false", "no", ""}

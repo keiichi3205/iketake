@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-06",
+  "site": {
+    "name": "石川県輪島市三井町",
+    "short_name": "奥能登・輪島",
+    "latitude": 37.331,
+    "longitude": 136.935,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-06",
+    "temp_max": 13.7,
+    "temp_min": 11.3,
+    "temp_mean": 12.1,
+    "humidity_mean": 91.3,
+    "humidity_min": 82.0,
+    "precipitation_mm": 42.9,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 2.833333333333333,
+    "sunshine_hours": 0.1,
+    "weather_code": 65,
+    "weather_ja": "強い雨"
+  },
+  "arrangement": {
+    "date": "2026-12-06",
+    "species_id": "suehirotake",
+    "name": "スエヒロタケ",
+    "latin": "Schizophyllum commune",
+    "edibility": "食不適",
+    "style": "盛花",
+    "kakei": "傾斜型",
+    "style_label": "盛花・傾斜型",
+    "vessel": "黒漆の平盆に、乾いた枯れ枝を一本横たえる",
+    "accent": "",
+    "shushi_cm": 3.0,
+    "kyakushi_cm": 1.0,
+    "chukanshi": 4,
+    "count": 6,
+    "wet": true,
+    "notes": [
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "生茸（いけたけ）　十二月六日　小雪\n\n花材　スエヒロタケ　Schizophyllum commune\n花器　黒漆の平盆に、乾いた枯れ枝を一本横たえる\n花型　盛花・傾斜型（一種生け）\n\n配り　主枝　スエヒロタケを一本、前へ深く倒して傾けを取る（3.0cm）\n　　　客枝　主枝の三分の一を前へ四十五度（1.0cm）\n　　　中間枝　四本。高さは主枝を、前後は客枝を越えぬよう\n\n席　　石川県輪島市三井町　2026年12月6日\n空　　強い雨　11.3〜13.7℃　湿度91%　降水42.9mm\n\n食毒　食用には適さない（ごく稀にヒトに感染する。胞子を吸い込まないこと）\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、 奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。 野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#スエヒロタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #輪島 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒漆の平盆に、乾いた枯れ枝を一本横たえる。そこにスエヒロタケを6本生けた、盛花・傾斜型のいけばな。濡れて艶がある。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/Users/oonokeiichi/キノコ/out/2026-12-06/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス + 検品の直し2回",
+  "published": false,
+  "generated_at": "2026-12-05T14:38:01"
+}

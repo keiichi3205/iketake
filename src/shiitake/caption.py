@@ -169,10 +169,12 @@ def build_alt_text(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     """視覚障害のある人向けの代替テキスト。見えているものだけを書く。"""
     wet = "濡れて艶がある。" if arr.wet else ""
     accent = f"{arr.accent}を添えている。" if arr.accent else ""
+    # 図鑑の vessel は「〜に〜を敷く」のような一文なので、助詞で繋がない。
     return (
-        f"{arr.vessel}に{arr.name}を{arr.count}本生けた、"
+        f"{arr.vessel}。そこに{arr.name}を{arr.count}本生けた、"
         f"{arr.style_label}のいけばな。"
         f"{wet}{accent}"
-        f"背景は暗く、斜め上からの柔らかな光が一本ずつの形を見せている。"
+        f"背景は薄墨色、手前は暗い拭き漆の卓。"
+        f"斜め上からの柔らかな光が一本ずつの形を見せている。"
         f"AIで生成した画像。"
     )[:1000]

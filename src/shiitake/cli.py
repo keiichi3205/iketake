@@ -9,8 +9,7 @@
   python -m shiitake.cli plan --days 14        直近14日ぶんの選定を試算（API不要）
   python -m shiitake.cli history               これまで生けたもの
   python -m shiitake.cli auth                  Instagram の認可URLを出す
-  python -m shiitake.cli auth --code ...        認可コードを長期トークンに替える
-  python -m shiitake.cli refresh-token         長期トークンを更新する
+  python -m shiitake.cli auth --code ... --save 認可コードをトークンに替えて .env へ書く
   python -m shiitake.cli whoami                トークンの生死とアカウントを確認
 """
 
@@ -118,25 +117,26 @@ def cmd_auth(args) -> int:
 
     if not args.code:
         print("次のURLをブラウザで開き、Instagram アカウントで許可してください。")
-        print("リダイレクト先のURLをそのまま --code に渡せます。\n")
+        print("戻り先のURLをそのまま --code に渡せます（code= の部分を拾います）。\n")
         print(authorize_url())
         return 0
-    data = exchange_code(args.code)
-    print("長期トークンを取得しました。.env に次の2行を書いてください。\n")
-    print(f"IG_ACCESS_TOKEN={data['access_token']}")
-    if data.get("user_id"):
-        print(f"IG_USER_ID={data['user_id']}")
-    print(f"\n有効期限: 約{data['expires_in_days']}日")
-    return 0
 
+    data = exchange_code(args.code, save=args.save)
+    accounts = data.get("accounts") or []
+    print(f"アカウント: {data['username'] or '?'}（{data['user_id']}）")
+    if len(accounts) > 1:
+        others = "、".join(a.get("username", a["id"]) for a in accounts[1:])
+        print(f"　ほかに扱えるアカウント: {others}")
+    if data.get("expires_in"):
+        print(f"有効期限: {data['expires_in']} 秒")
+    else:
+        print("有効期限: なし（システムユーザートークン）")
 
-def cmd_refresh_token(_args) -> int:
-    from .publisher import refresh_token
-
-    data = refresh_token()
-    print("更新しました。.env の IG_ACCESS_TOKEN を次の値に置き換えてください。\n")
-    print(f"IG_ACCESS_TOKEN={data['access_token']}")
-    print(f"\n有効期限: 約{data['expires_in_days']}日")
+    if data.get("saved_to"):
+        print(f"\n{data['saved_to']} に IG_ACCESS_TOKEN と IG_USER_ID を書きました。")
+    else:
+        print("\n--save を付けると .env へ直に書き込みます"
+              "（トークンを画面に出さずに済みます）。")
     return 0
 
 
@@ -181,11 +181,10 @@ def main(argv: list[str] | None = None) -> int:
     p_h.set_defaults(func=cmd_history)
 
     p_a = sub.add_parser("auth", help="Instagram の認可（認可URL／コードの交換）")
-    p_a.add_argument("--code", default=None, help="リダイレクト先のURL、または code の値")
+    p_a.add_argument("--code", default=None, help="戻り先のURL、または code の値")
+    p_a.add_argument("--save", action="store_true",
+                     help="取れたトークンを .env に書き込む（画面には出さない）")
     p_a.set_defaults(func=cmd_auth)
-
-    p_r = sub.add_parser("refresh-token", help="長期トークンを更新する")
-    p_r.set_defaults(func=cmd_refresh_token)
 
     p_me = sub.add_parser("whoami", help="トークンとアカウントを確認する")
     p_me.set_defaults(func=cmd_whoami)

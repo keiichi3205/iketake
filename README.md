@@ -79,7 +79,7 @@ PYTHONPATH=src .venv/bin/python -m shiitake.cli history
 PYTHONPATH=src .venv/bin/python -m shiitake.cli publish --date 2026-12-05
 ```
 
-Instagram の認可は `auth` / `refresh-token` / `whoami`。手順は
+Instagram の認可は `auth` / `whoami`。手順は
 [docs/instagram.md](docs/instagram.md) に全部書いてある。
 
 生成物は `out/YYYY-MM-DD/` に入る。
@@ -252,7 +252,7 @@ API 呼び出しが1日2回になる。コストを半分にするなら `image.
 |---|---|
 | `OPENAI_API_KEY` | 画像生成 |
 | `IG_USER_ID` | 投稿先アカウント |
-| `IG_ACCESS_TOKEN` | 長期トークン（60日。`refresh-token` で更新） |
+| `IG_ACCESS_TOKEN` | システムユーザートークン（統合ログイン。期限切れなし） |
 
 ### 毎日の流れ
 
