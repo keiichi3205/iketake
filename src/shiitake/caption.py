@@ -28,6 +28,9 @@
 
 from __future__ import annotations
 
+import re
+from unicodedata import east_asian_width
+
 from .species import Arrangement
 from .weather import DayWeather
 
@@ -73,61 +76,145 @@ def sekki(date: str) -> str:
 
 
 # --------------------------------------------------------------------------
+# 折り返し
+#
+# Instagram は本文を勝手に折り返す。こちらで行の長さを決めておかないと、
+# ぶら下げインデントの途中で折れて「（8.0cm）」だけが行頭に落ちる。
+# 全角換算で幅を測り、句読点の切れ目で自分から折る。
+
+WRAP_WIDTH = 21        # 全角換算。携帯の本文幅に収まる目安
+LABEL_COLUMN = 3       # ラベル欄の幅（全角3文字ぶん）
+_BREAK_AFTER = "、。）」・"
+
+
+_JA_GAP = re.compile(r"(?<=[^\x00-\x7F])\s+(?=[^\x00-\x7F])")
+
+
+def _ja(text: str) -> str:
+    """YAML の折りたたみで入った空白を落とす。和文に空白は要らない。"""
+    return _JA_GAP.sub("", " ".join(str(text).split()))
+
+
+def _width(text: str) -> float:
+    return sum(1.0 if east_asian_width(c) in "WFA" else 0.5 for c in text)
+
+
+def _wrap(text: str, width: float, indent: str = "") -> list[str]:
+    """全角換算で折り返す。句読点の直後を優先して折る。"""
+    text = text.strip()
+    if not text:
+        return []
+    body = width - _width(indent)
+    lines: list[str] = []
+    first = True
+    while text:
+        if _width(text) <= (width if first else body):
+            lines.append(("" if first else indent) + text)
+            break
+        limit = width if first else body
+        cut, acc = 0, 0.0
+        for i, c in enumerate(text):
+            acc += _width(c)
+            if acc > limit:
+                break
+            cut = i + 1
+        # 句読点の直後まで戻れるなら、行が多少短くなってもそこで折る。
+        # 語の途中で折れるほうが読みにくい。
+        nice = max((text.rfind(c, 0, cut) for c in _BREAK_AFTER), default=-1)
+        if nice >= cut * 0.3:
+            cut = nice + 1
+        lines.append(("" if first else indent) + text[:cut].rstrip())
+        text = text[cut:].lstrip("　 ")
+        first = False
+    return lines
+
+
+def _field(label: str, value: str) -> list[str]:
+    """「花材　○○○」の一項目。続きは3文字ぶん下げて揃える。"""
+    pad = "　" * max(LABEL_COLUMN - len(label), 1)
+    indent = "　" * LABEL_COLUMN
+    head = f"{label}{pad}"
+    wrapped = _wrap(value, WRAP_WIDTH - LABEL_COLUMN)
+    if not wrapped:
+        return []
+    out = [head + wrapped[0]]
+    out += [indent + line for line in wrapped[1:]]
+    return out
+
+
+def _bullet(text: str) -> list[str]:
+    """「・主枝　8.0cm　…」の一行。続きは中黒ぶん下げて揃える。"""
+    wrapped = _wrap(text, WRAP_WIDTH - 1)
+    if not wrapped:
+        return []
+    return ["・" + wrapped[0]] + ["　" + line for line in wrapped[1:]]
+
+
+# --------------------------------------------------------------------------
 # 各行
 
 
 def _kazai_lines(arr: Arrangement) -> list[str]:
-    lines = [f"花材　{arr.name}　{arr.latin}"]
+    lines = _field("花材", arr.name)
+    lines += [("　" * LABEL_COLUMN) + arr.latin]
     if arr.accent:
-        lines.append(f"　　　{arr.accent}")
+        lines += [("　" * LABEL_COLUMN) + line for line in
+                  _wrap(_ja(arr.accent), WRAP_WIDTH - LABEL_COLUMN)]
     return lines
 
 
-def _kakei_line(arr: Arrangement) -> str:
+def _kaki_lines(arr: Arrangement) -> list[str]:
+    return _field("花器", _ja(arr.vessel))
+
+
+def _kakei_lines(arr: Arrangement) -> list[str]:
     kinds = "二種生け" if arr.accent else "一種生け"
-    return f"花型　{arr.style_label}（{kinds}）"
+    return _field("花型", f"{arr.style_label}　{kinds}")
 
 
-def _kubari_lines(arr: Arrangement) -> list[str]:
+def _yakueda_lines(arr: Arrangement) -> list[str]:
+    """役枝は中黒の箇条書きにする。寸法を先に出すと折り返しても読める。"""
     tilt = {
         "直立型": "やや後ろに立てて真とする",
         "傾斜型": "前へ深く倒して傾けを取る",
         "観水型": "低く構え、水面へ臨ませる",
     }[arr.kakei]
-    lines = [
-        f"配り　主枝　{arr.name}を一本、{tilt}（{arr.shushi_cm:.1f}cm）",
-        f"　　　客枝　主枝の三分の一を前へ四十五度（{arr.kyakushi_cm:.1f}cm）",
-    ]
+    lines = ["役枝"]
+    lines += _bullet(f"主枝　{arr.shushi_cm:.1f}cm　{tilt}")
+    lines += _bullet(f"客枝　{arr.kyakushi_cm:.1f}cm　前へ四十五度に倒す")
     if arr.chukanshi:
-        lines.append(
-            f"　　　中間枝　{_kanji_num(arr.chukanshi)}本。"
-            "高さは主枝を、前後は客枝を越えぬよう"
+        lines += _bullet(
+            f"中間枝　{_kanji_num(arr.chukanshi)}本　主枝と客枝を越えぬよう"
         )
     return lines
 
 
 def _seki_lines(arr: Arrangement, weather: DayWeather, cfg: dict) -> list[str]:
-    y, m, d = arr.date.split("-")
-    return [
-        f"席　　{cfg['site']['name']}　{int(y)}年{int(m)}月{int(d)}日",
-        f"空　　{weather.weather_ja}　{weather.temp_min:.1f}〜{weather.temp_max:.1f}℃　"
-        f"湿度{weather.humidity_mean:.0f}%　降水{weather.precipitation_mm:.1f}mm",
-    ]
+    y, m, d = (int(x) for x in arr.date.split("-"))
+    lines = _field("席", cfg["site"]["name"])
+    lines += [("　" * LABEL_COLUMN) + f"{y}年{m}月{d}日"]
+    lines += _field("空", f"{weather.weather_ja}　"
+                          f"{weather.temp_min:.1f}〜{weather.temp_max:.1f}℃")
+    lines += [("　" * LABEL_COLUMN) +
+              f"湿度{weather.humidity_mean:.0f}%　降水{weather.precipitation_mm:.1f}mm"]
+    return lines
 
 
-def _shokudoku_line(arr: Arrangement) -> str:
+def _shokudoku_lines(arr: Arrangement) -> list[str]:
     note = str(arr.species.get("note") or "").strip()
     if arr.edibility == "猛毒":
-        body = "猛毒。わずかでも口にしないこと。姿を見るためだけに生けた"
+        body = "猛毒。わずかでも口にしないこと"
     elif arr.edibility == "毒":
-        body = "毒。口にしないこと。姿を見るためだけに生けた"
+        body = "毒。口にしないこと"
     elif arr.edibility == "食不適":
         body = "食用には適さない"
     else:
         body = "可食"
+    lines = _field("食毒", body)
     if note:
-        body = f"{body}（{note}）"
-    return f"食毒　{body}"
+        lines += [("　" * LABEL_COLUMN) + line for line in
+                  _wrap(_ja(note), WRAP_WIDTH - LABEL_COLUMN)]
+    return lines
 
 
 # --------------------------------------------------------------------------
@@ -136,7 +223,7 @@ def _shokudoku_line(arr: Arrangement) -> str:
 
 def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     ccfg = cfg["caption"]
-    title = str(ccfg.get("title_template", "生茸　{kanji_date}　{sekki}")).format(
+    title = str(ccfg.get("title_template", "生茸（いけたけ）")).format(
         kanji_date=kanji_date(arr.date),
         sekki=sekki(arr.date),
         date=arr.date,
@@ -147,14 +234,16 @@ def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
     tags = list(ccfg.get("hashtags", []))
     if ccfg.get("species_hashtag", True):
         tags.insert(0, f"#{arr.name}")
-    disclosure = " ".join(str(ccfg.get("disclosure", "")).split())
+    # 但し書きは地の文なので自前で折らない。語の途中で折れるより、
+    # Instagram の流し込みに任せたほうが読める。
+    disclosure = _ja(ccfg.get("disclosure", ""))
 
     blocks = [
-        title,
-        "\n".join([*_kazai_lines(arr), f"花器　{arr.vessel}", _kakei_line(arr)]),
-        "\n".join(_kubari_lines(arr)),
+        f"{title}\n{kanji_date(arr.date)}　{sekki(arr.date)}",
+        "\n".join([*_kazai_lines(arr), *_kaki_lines(arr), *_kakei_lines(arr)]),
+        "\n".join(_yakueda_lines(arr)),
         "\n".join(_seki_lines(arr, weather, cfg)),
-        _shokudoku_line(arr),
+        "\n".join(_shokudoku_lines(arr)),
         disclosure,
         " ".join(tags),
     ]
