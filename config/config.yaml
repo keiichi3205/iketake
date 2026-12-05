@@ -133,8 +133,10 @@ image:
 # キャプションは生花の作品札・稽古記録にならう（src/shiitake/caption.py）
 caption:
   # 1行目はユーザー名と並んで表示されるので短く。題は鉤括弧で括る。
-  title_template: "「{sekki}」"
+  # {dai} はその日の天候から付く題、{sekki} は二十四節気。
+  title_template: "「{dai}」　{sekki}"
   species_hashtag: true        # その日の種名をハッシュタグの先頭に足す
+  site_hashtag: true           # その日の席の地名を足す（席は日ごとに替わる）
   disclosure: >-
     ※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、
     奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。
@@ -150,7 +152,6 @@ caption:
     - "#mushroom"
     - "#日本のきのこ"
     - "#奥能登"
-    - "#輪島"
     - "#侘び寂び"
     - "#AIart"
     - "#AI生成"

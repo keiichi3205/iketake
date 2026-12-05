@@ -28,6 +28,7 @@
 
 from __future__ import annotations
 
+import random
 import re
 from unicodedata import east_asian_width
 
@@ -218,20 +219,101 @@ def _shokudoku_lines(arr: Arrangement) -> list[str]:
 
 
 # --------------------------------------------------------------------------
+# 題（だい）
+#
+# 一作に付ける名。生花では席の掛物や作品札に短い題を添える。
+# ここでは作り手の気分ではなく、その日その土地に実際に起きた天候から取る。
+# 季語として成り立つ語だけを並べ、月で使える範囲を限っている。
+
+# (題, 使える月。空なら通年)
+_DAI_SNOW = [("雪明り", ()), ("六花", ()), ("深雪", (1, 2, 3)), ("雪の声", ())]
+_DAI_WIND_SNOW = [("風花", (12, 1, 2, 3))]
+_DAI_FROST = [("霜の朝", ()), ("霜柱", ()), ("朝霜", ())]
+_DAI_FOG = [("朝霧", ()), ("霧の底", ()), ("霧籠め", ())]
+_DAI_DOWNPOUR = [("雨脚", ()), ("驟雨", (6, 7, 8, 9)), ("氷雨", (11, 12, 1, 2))]
+_DAI_RAIN = [
+    ("雨後", ()),
+    ("村雨", ()),
+    ("雨音", ()),
+    ("通り雨", ()),
+    ("時雨", (10, 11, 12)),
+    ("小夜時雨", (10, 11, 12)),
+    ("片時雨", (10, 11, 12)),
+    ("春雨", (3, 4, 5)),
+    ("五月雨", (6, 7)),
+    ("秋霖", (9, 10)),
+]
+_DAI_WIND = [("空風", (11, 12, 1, 2)), ("野分", (8, 9)), ("風の日", ())]
+_DAI_CLEAR_COLD = [("寒晴", (12, 1, 2)), ("冬晴", (11, 12, 1, 2)), ("日和", ())]
+_DAI_CLEAR = [("晴間", ()), ("日和", ()), ("照り", ())]
+_DAI_DAMP = [("湿り", ()), ("露けし", (8, 9, 10)), ("曇り日", ())]
+_DAI_PLAIN = [("薄曇", ()), ("鈍色", ()), ("曇り日", ())]
+
+
+def _dai_pool(weather: DayWeather) -> list[tuple[str, tuple[int, ...]]]:
+    """その日の空模様に合う題の候補を返す。上から順に強い条件。"""
+    if weather.is_snowy:
+        return (_DAI_WIND_SNOW if weather.wind_max_ms >= 7.0 else []) + _DAI_SNOW
+    if weather.is_frost:
+        return _DAI_FROST
+    if weather.weather_code in (45, 48):
+        return _DAI_FOG
+    if weather.precipitation_mm >= 20.0:
+        # 一日で20mmを越える日に「通り雨」では嘘になる。強い雨の題だけ。
+        return _DAI_DOWNPOUR
+    if weather.is_rainy:
+        return _DAI_RAIN
+    if weather.wind_max_ms >= 9.0:
+        return _DAI_WIND
+    if weather.weather_code in (0, 1):
+        return _DAI_CLEAR_COLD if weather.temp_max <= 8.0 else _DAI_CLEAR
+    if weather.humidity_mean >= 85.0:
+        return _DAI_DAMP
+    return _DAI_PLAIN
+
+
+def dai(date: str, weather: DayWeather, avoid: tuple[str, ...] = ()) -> str:
+    """その日の題を決める。
+
+    奥能登の冬は雨が続くので、同じ空模様が何日も並ぶ。候補をそのまま
+    引くと「時雨」が週に三度出る。直近に使った題は候補から外す。
+    外した結果が空になったら、そのときは重なるに任せる。
+    """
+    month = int(date.split("-")[1])
+    pool = [d for d, months in _dai_pool(weather) if not months or month in months]
+    fresh = [d for d in pool if d not in avoid]
+    pool = fresh or pool or [sekki(date)]
+    return random.Random(f"{date}:dai").choice(pool)
+
+
+# --------------------------------------------------------------------------
 # 本体
 
 
-def build_caption(arr: Arrangement, weather: DayWeather, cfg: dict) -> str:
+def build_caption(
+    arr: Arrangement,
+    weather: DayWeather,
+    cfg: dict,
+    recent_dai: tuple[str, ...] = (),
+) -> str:
     ccfg = cfg["caption"]
-    title = str(ccfg.get("title_template", "「{sekki}」")).format(
+    title = str(ccfg.get("title_template", "「{dai}」　{sekki}")).format(
         kanji_date=kanji_date(arr.date),
         sekki=sekki(arr.date),
+        dai=dai(arr.date, weather, avoid=recent_dai),
         date=arr.date,
         site_short=cfg["site"]["short_name"],
         name=arr.name,
     )
 
     tags = list(ccfg.get("hashtags", []))
+    if ccfg.get("site_hashtag", True):
+        # short_name は「奥能登・輪島」のかたち。後ろの地名だけを拾う。
+        place = str(cfg["site"]["short_name"]).split("・")[-1]
+        if place and f"#{place}" not in tags:
+            # 「#奥能登」の隣に置く。末尾に足すと地名だけ離れて落ち着かない。
+            at = tags.index("#奥能登") + 1 if "#奥能登" in tags else len(tags)
+            tags.insert(at, f"#{place}")
     if ccfg.get("species_hashtag", True):
         tags.insert(0, f"#{arr.name}")
     # 但し書きは地の文なので自前で折らない。語の途中で折れるより、

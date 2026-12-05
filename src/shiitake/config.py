@@ -88,3 +88,26 @@ def write_env(updates: dict[str, str]) -> Path:
 
 def is_dry_run() -> bool:
     return env("DRY_RUN", "1").strip().lower() not in {"0", "false", "no", ""}
+
+
+def site_for(cfg: dict[str, Any], date: str, recent: list[str] | None = None) -> dict[str, Any]:
+    """その日の席を奥能登の候補地から選ぶ。
+
+    SHIITAKE_SITE で明示されているときは load_config がすでに site を
+    差し替えているので、それに従う（手で固定したいときの逃げ道）。
+    そうでなければ site_presets から日付で決まる一つを取る。
+    直近に使った席は候補から外し、同じ土地が続かないようにする。
+    """
+    import random
+
+    if os.getenv("SHIITAKE_SITE"):
+        return cfg["site"]
+    presets = cfg.get("site_presets") or {}
+    if not presets:
+        return cfg["site"]
+
+    used = set(recent or [])
+    keys = sorted(presets)
+    fresh = [k for k in keys if presets[k].get("name") not in used] or keys
+    key = random.Random(f"{date}:site").choice(fresh)
+    return {**cfg["site"], **presets[key]}

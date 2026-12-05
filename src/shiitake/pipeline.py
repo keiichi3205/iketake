@@ -14,7 +14,7 @@ from typing import Any
 from . import species as species_mod
 from . import state as state_mod
 from .caption import build_alt_text, build_caption
-from .config import OUT_DIR, load_config
+from .config import OUT_DIR, load_config, site_for
 from .imagery import render_day
 from .species import Arrangement
 from .weather import DayWeather, fetch_series
@@ -32,7 +32,6 @@ def generate(
     species_id: str | None = None,
 ) -> dict[str, Any]:
     cfg = cfg or load_config()
-    site = cfg["site"]
     target = target or dt.date.today()
     date_str = target.isoformat()
 
@@ -42,6 +41,13 @@ def generate(
                 f"{date_str} はすでに処理済みです。やり直すなら --force を付けてください。"
             )
         state_mod.drop_from(date_str)
+
+    # 0) 席。奥能登のうちどこで生けるかを日ごとに替える。
+    #    気象はその土地のものを取るので、席が変われば天気も種も変わる。
+    history = state_mod.history_before(date_str)
+    recent_sites = [h.get("site", {}).get("name") for h in history[-3:]]
+    site = site_for(cfg, date_str, recent=[s for s in recent_sites if s])
+    cfg = {**cfg, "site": site}
 
     # 1) 気象。濡れ具合・光・種の選定に効く
     window = int(cfg.get("arrangement", {}).get("weather_window_days", 3))
@@ -54,7 +60,7 @@ def generate(
     # 2) その日の一作を決める
     arr: Arrangement = species_mod.select(
         date_str, weather, cfg,
-        history=state_mod.history_before(date_str),
+        history=history,
         species_id=species_id,
     )
 
@@ -66,7 +72,8 @@ def generate(
     image_meta = render_day(arr, weather, cfg, out_dir, skip_api=skip_api)
 
     # 4) キャプション（生花の作品札にならう）
-    caption = build_caption(arr, weather, cfg)
+    recent_dai = tuple(h.get("dai") for h in history[-5:] if h.get("dai"))
+    caption = build_caption(arr, weather, cfg, recent_dai=recent_dai)
     alt_text = build_alt_text(arr, weather, cfg)
 
     # 5) 下書きとして保存
@@ -90,6 +97,8 @@ def generate(
     state_mod.append_history(
         {
             "date": date_str,
+            "site": site,
+            "dai": caption.split("」")[0].lstrip("「"),
             "species_id": arr.species["id"],
             "name": arr.name,
             "style_label": arr.style_label,
