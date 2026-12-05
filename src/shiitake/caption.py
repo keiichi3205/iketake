@@ -190,9 +190,9 @@ def _yakueda_lines(arr: Arrangement) -> list[str]:
 
 
 def _seki_lines(arr: Arrangement, weather: DayWeather, cfg: dict) -> list[str]:
-    y, m, d = (int(x) for x in arr.date.split("-"))
+    # 日付は2行目に漢数字で出ているので、ここでは繰り返さない。
+    # 西暦は画像の隅に落款として焼き込んである。
     lines = _field("席", cfg["site"]["name"])
-    lines += [("　" * LABEL_COLUMN) + f"{y}年{m}月{d}日"]
     lines += _field("空", f"{weather.weather_ja}　"
                           f"{weather.temp_min:.1f}〜{weather.temp_max:.1f}℃")
     lines += [("　" * LABEL_COLUMN) +
