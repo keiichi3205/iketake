@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "site": {
+    "name": "石川県輪島市三井町",
+    "short_name": "奥能登・輪島",
+    "latitude": 37.331,
+    "longitude": 136.935,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-05",
+    "temp_max": 15.2,
+    "temp_min": 10.8,
+    "temp_mean": 12.9,
+    "humidity_mean": 82.3,
+    "humidity_min": 71.0,
+    "precipitation_mm": 10.0,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 2.6666666666666665,
+    "sunshine_hours": 3.4,
+    "weather_code": 63,
+    "weather_ja": "雨"
+  },
+  "growth": {
+    "date": "2026-12-05",
+    "stage_key": "primordia",
+    "stage_label": "原基形成",
+    "stage_index": 1,
+    "points": 0.0,
+    "total_points": 0.5,
+    "progress_in_stage": 0.05,
+    "cap_diameter_mm": 1.5,
+    "stem_length_mm": 1.0,
+    "cap_opening": 0.0,
+    "thickness": 0.3,
+    "count": 9,
+    "dormant": false,
+    "dormant_days": 0,
+    "cycle": 1,
+    "day_index": 1,
+    "harvested": false,
+    "flush_started": true,
+    "factors": {
+      "temperature": 0.949,
+      "humidity": 0.864,
+      "moisture": 1.202,
+      "wind": 1.0,
+      "combined": 0.985
+    },
+    "notes": [
+      "休眠が長引いたため自然発生",
+      "9本の原基を確認"
+    ]
+  },
+  "poem": "雨が一日、やわらかく降る\n菌床の肌に九つの点が灯り\nそれぞれ傘二ミリ、まだ口を結ぶ\n長い眠りのあと ふっと湧いたみたい\n伸びは今日はなし、でも湿りは充分\n明日はどの点が 先に名乗るのかな",
+  "caption": "生茸 — 第1日 ／ 奥能登・輪島\n\n雨が一日、やわらかく降る\n菌床の肌に九つの点が灯り\nそれぞれ傘二ミリ、まだ口を結ぶ\n長い眠りのあと ふっと湧いたみたい\n伸びは今日はなし、でも湿りは充分\n明日はどの点が 先に名乗るのかな\n\n📍 石川県輪島市三井町（仮想ほ場）\n🌤 雨　10.8〜15.2℃　湿度82%　降水10.0mm\n🍄 原基形成\n　傘 2mm ／ 軸 1mm ／ 9本 ／ 開傘 0%\n　生育 0/100（本日 +0.0）\n　— 原基を確認。ここから一週間が勝負です。\n\n※このしいたけは実在しません。奥能登の実際の気象データから成長を計算し、 画像はAIで生成した「仮想の定点観測」です。\n\n#しいたけ #椎茸 #のと115 #生茸 #いけたけ #原木しいたけ #いけばな #ikebana #奥能登 #輪島 #定点観測 #きのこ #侘び寂び #しいたけポエム #AIart #AI生成",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-05/post.jpg",
+  "image_note": "skip_api: ベース画像をそのまま使用",
+  "published": false,
+  "generated_at": "2026-12-05T01:21:48"
+}
