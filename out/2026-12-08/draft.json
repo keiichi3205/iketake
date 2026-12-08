@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-08",
+  "site": {
+    "name": "石川県鳳珠郡穴水町",
+    "short_name": "奥能登・穴水",
+    "latitude": 37.23,
+    "longitude": 136.91,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-08",
+    "temp_max": 13.7,
+    "temp_min": 9.5,
+    "temp_mean": 11.9,
+    "humidity_mean": 88.3,
+    "humidity_min": 77.0,
+    "precipitation_mm": 24.7,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 3.5,
+    "sunshine_hours": 0.0,
+    "weather_code": 65,
+    "weather_ja": "強い雨"
+  },
+  "arrangement": {
+    "date": "2026-12-08",
+    "species_id": "nigakuritake",
+    "name": "ニガクリタケ",
+    "latin": "Hypholoma fasciculare",
+    "edibility": "毒",
+    "style": "瓶花",
+    "kakei": "直立型",
+    "style_label": "瓶花・直立型",
+    "vessel": "鉄釉の筒型花入に、朽木の片を添えて束のまま",
+    "accent": "",
+    "shushi_cm": 5.5,
+    "kyakushi_cm": 1.9,
+    "chukanshi": 5,
+    "count": 7,
+    "wet": false,
+    "notes": [
+      "雨。濡れて艶の出る種を選ぶ",
+      "毒のある種。姿を見るためだけに生ける"
+    ]
+  },
+  "caption": "「雨脚」　大雪\n\n花材　ニガクリタケ\n　　　Hypholoma fasciculare\n花器　鉄釉の筒型花入に、\n　　　朽木の片を添えて束のまま\n花型　瓶花・直立型　一種生け\n\n役枝\n・主枝　5.5cm　やや後ろに立てて真とする\n・客枝　1.9cm　前へ四十五度に倒す\n・中間枝　五本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡穴水町\n空　　強い雨　9.5〜13.7℃\n　　　湿度88%　降水24.7mm\n\n食毒　毒。口にしないこと\n　　　噛むと強く苦い。死亡例のある毒きのこ\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#ニガクリタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #穴水 #侘び寂び #AIart #AI生成",
+  "alt_text": "鉄釉の筒型花入に、朽木の片を添えて束のまま。そこにニガクリタケを7本生けた、瓶花・直立型のいけばな。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-08/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス + 検品の直し2回",
+  "published": false,
+  "generated_at": "2026-12-08T07:02:27"
+}
