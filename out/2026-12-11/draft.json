@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-11",
+  "site": {
+    "name": "石川県鳳珠郡能登町柳田",
+    "short_name": "奥能登・能登町",
+    "latitude": 37.269,
+    "longitude": 137.064,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-11",
+    "temp_max": 10.6,
+    "temp_min": 9.2,
+    "temp_mean": 9.8,
+    "humidity_mean": 85.8,
+    "humidity_min": 78.0,
+    "precipitation_mm": 3.9,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 4.694444444444444,
+    "sunshine_hours": 0.0,
+    "weather_code": 55,
+    "weather_ja": "強い霧雨"
+  },
+  "arrangement": {
+    "date": "2026-12-11",
+    "species_id": "aragekikurage",
+    "name": "アラゲキクラゲ",
+    "latin": "Auricularia cornea",
+    "edibility": "可食",
+    "style": "盛花",
+    "kakei": "観水型",
+    "style_label": "盛花・観水型",
+    "vessel": "黒釉の水盤に浅く水を張り、濡れた朽ち枝を一本沈める",
+    "accent": "青苔をひとかたまり",
+    "shushi_cm": 9.9,
+    "kyakushi_cm": 3.4,
+    "chukanshi": 3,
+    "count": 5,
+    "wet": true,
+    "notes": [
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「小夜時雨」　大雪\n\n花材　アラゲキクラゲ\n　　　Auricularia cornea\n　　　青苔をひとかたまり\n花器　黒釉の水盤に浅く水を張り、\n　　　濡れた朽ち枝を一本沈める\n花型　盛花・観水型　二種生け\n\n役枝\n・主枝　9.9cm　低く構え、水面へ臨ませる\n・客枝　3.4cm　前へ四十五度に倒す\n・中間枝　三本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡能登町柳田\n空　　強い霧雨　9.2〜10.6℃\n　　　湿度86%　降水3.9mm\n\n食毒　可食\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#アラゲキクラゲ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #能登町 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒釉の水盤に浅く水を張り、濡れた朽ち枝を一本沈める。そこにアラゲキクラゲを5本生けた、盛花・観水型のいけばな。濡れて艶がある。青苔をひとかたまりを添えている。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-11/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス + 検品の直し2回",
+  "published": false,
+  "generated_at": "2026-12-11T10:49:35"
+}
