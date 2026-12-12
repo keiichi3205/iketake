@@ -1,0 +1,50 @@
+{
+  "date": "2026-12-12",
+  "site": {
+    "name": "石川県鳳珠郡穴水町",
+    "short_name": "奥能登・穴水",
+    "latitude": 37.23,
+    "longitude": 136.91,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-12",
+    "temp_max": 12.9,
+    "temp_min": 6.9,
+    "temp_mean": 8.9,
+    "humidity_mean": 86.5,
+    "humidity_min": 74.0,
+    "precipitation_mm": 7.4,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 4.555555555555555,
+    "sunshine_hours": 2.1,
+    "weather_code": 61,
+    "weather_ja": "小雨"
+  },
+  "arrangement": {
+    "date": "2026-12-12",
+    "species_id": "tsuriganetake",
+    "name": "ツリガネタケ",
+    "latin": "Fomes fomentarius",
+    "edibility": "食不適",
+    "style": "盛花",
+    "kakei": "傾斜型",
+    "style_label": "盛花・傾斜型",
+    "vessel": "信楽の大ぶりな鉄鉢に、白樺の枝をひと枝据える",
+    "accent": "",
+    "shushi_cm": 17.8,
+    "kyakushi_cm": 5.4,
+    "chukanshi": 1,
+    "count": 3,
+    "wet": false,
+    "notes": [
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「通り雨」　大雪\n\n花材　ツリガネタケ\n　　　Fomes fomentarius\n花器　信楽の大ぶりな鉄鉢に、\n　　　白樺の枝をひと枝据える\n花型　盛花・傾斜型　一種生け\n\n役枝\n・主枝　17.8cm　前へ深く倒して傾けを取る\n・客枝　5.4cm　前へ四十五度に倒す\n・中間枝　一本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡穴水町\n空　　小雨　6.9〜12.9℃\n　　　湿度86%　降水7.4mm\n\n食毒　食用には適さない\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#ツリガネタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #穴水 #侘び寂び #AIart #AI生成",
+  "alt_text": "信楽の大ぶりな鉄鉢に、白樺の枝をひと枝据える。そこにツリガネタケを3本生けた、盛花・傾斜型のいけばな。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-12/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-12T10:54:14"
+}
