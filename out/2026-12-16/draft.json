@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-16",
+  "site": {
+    "name": "石川県鳳珠郡能登町柳田",
+    "short_name": "奥能登・能登町",
+    "latitude": 37.269,
+    "longitude": 137.064,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-16",
+    "temp_max": 9.5,
+    "temp_min": 6.5,
+    "temp_mean": 8.4,
+    "humidity_mean": 70.4,
+    "humidity_min": 64.0,
+    "precipitation_mm": 0.5,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 3.9722222222222223,
+    "sunshine_hours": 1.1,
+    "weather_code": 51,
+    "weather_ja": "霧雨"
+  },
+  "arrangement": {
+    "date": "2026-12-16",
+    "species_id": "hiirotake",
+    "name": "ヒイロタケ",
+    "latin": "Pycnoporus coccineus",
+    "edibility": "食不適",
+    "style": "盛花",
+    "kakei": "直立型",
+    "style_label": "盛花・直立型",
+    "vessel": "白磁の平鉢に、灰色の枯れ枝を一本",
+    "accent": "",
+    "shushi_cm": 9.2,
+    "kyakushi_cm": 3.2,
+    "chukanshi": 3,
+    "count": 5,
+    "wet": false,
+    "notes": []
+  },
+  "caption": "「鈍色」　大雪\n\n花材　ヒイロタケ\n　　　Pycnoporus coccineus\n花器　白磁の平鉢に、灰色の枯れ枝を一本\n花型　盛花・直立型　一種生け\n\n役枝\n・主枝　9.2cm　やや後ろに立てて真とする\n・客枝　3.2cm　前へ四十五度に倒す\n・中間枝　三本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡能登町柳田\n空　　霧雨　6.5〜9.5℃\n　　　湿度70%　降水0.5mm\n\n食毒　食用には適さない\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#ヒイロタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #能登町 #侘び寂び #AIart #AI生成",
+  "alt_text": "白磁の平鉢に、灰色の枯れ枝を一本。そこにヒイロタケを5本生けた、盛花・直立型のいけばな。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-16/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-15T15:15:06"
+}
