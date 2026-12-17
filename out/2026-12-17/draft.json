@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-17",
+  "site": {
+    "name": "石川県鳳珠郡穴水町",
+    "short_name": "奥能登・穴水",
+    "latitude": 37.23,
+    "longitude": 136.91,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-17",
+    "temp_max": 15.2,
+    "temp_min": 6.4,
+    "temp_mean": 10.2,
+    "humidity_mean": 89.0,
+    "humidity_min": 65.0,
+    "precipitation_mm": 15.7,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 5.222222222222222,
+    "sunshine_hours": 0.5,
+    "weather_code": 63,
+    "weather_ja": "雨"
+  },
+  "arrangement": {
+    "date": "2026-12-17",
+    "species_id": "kofukisarunokoshikake",
+    "name": "コフキサルノコシカケ",
+    "latin": "Ganoderma applanatum",
+    "edibility": "食不適",
+    "style": "盛花",
+    "kakei": "直立型",
+    "style_label": "盛花・直立型",
+    "vessel": "黒い鉄鉢に、朽ちかけた幹の片を一つ据える",
+    "accent": "",
+    "shushi_cm": 23.6,
+    "kyakushi_cm": 7.8,
+    "chukanshi": 2,
+    "count": 4,
+    "wet": false,
+    "notes": [
+      "当月の種をひと巡りした",
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「雨後」　大雪\n\n花材　コフキサルノコシカケ\n　　　Ganoderma applanatum\n花器　黒い鉄鉢に、朽ちかけた幹の片を一つ据\n　　　える\n花型　盛花・直立型　一種生け\n\n役枝\n・主枝　23.6cm　やや後ろに立てて真とする\n・客枝　7.8cm　前へ四十五度に倒す\n・中間枝　二本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡穴水町\n空　　雨　6.4〜15.2℃\n　　　湿度89%　降水15.7mm\n\n食毒　食用には適さない\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#コフキサルノコシカケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #穴水 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒い鉄鉢に、朽ちかけた幹の片を一つ据える。そこにコフキサルノコシカケを4本生けた、盛花・直立型のいけばな。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-17/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-17T01:42:51"
+}
