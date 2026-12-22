@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-22",
+  "site": {
+    "name": "石川県輪島市三井町",
+    "short_name": "奥能登・輪島",
+    "latitude": 37.331,
+    "longitude": 136.935,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-22",
+    "temp_max": 9.6,
+    "temp_min": 2.8,
+    "temp_mean": 5.9,
+    "humidity_mean": 82.7,
+    "humidity_min": 61.0,
+    "precipitation_mm": 2.3,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 2.305555555555556,
+    "sunshine_hours": 2.6,
+    "weather_code": 53,
+    "weather_ja": "霧雨"
+  },
+  "arrangement": {
+    "date": "2026-12-22",
+    "species_id": "fuyuyamatake",
+    "name": "フユヤマタケ",
+    "latin": "Hygrophorus hypothejus",
+    "edibility": "可食",
+    "style": "盛花",
+    "kakei": "直立型",
+    "style_label": "盛花・直立型",
+    "vessel": "黒釉の浅い水盤に、松の落ち葉を薄く敷く",
+    "accent": "松の小枝",
+    "shushi_cm": 7.2,
+    "kyakushi_cm": 2.3,
+    "chukanshi": 2,
+    "count": 4,
+    "wet": true,
+    "notes": [
+      "当月の種をひと巡りした",
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「時雨」　冬至\n\n花材　フユヤマタケ\n　　　Hygrophorus hypothejus\n　　　松の小枝\n花器　黒釉の浅い水盤に、\n　　　松の落ち葉を薄く敷く\n花型　盛花・直立型　二種生け\n\n役枝\n・主枝　7.2cm　やや後ろに立てて真とする\n・客枝　2.3cm　前へ四十五度に倒す\n・中間枝　二本　主枝と客枝を越えぬよう\n\n席　　石川県輪島市三井町\n空　　霧雨　2.8〜9.6℃\n　　　湿度83%　降水2.3mm\n\n食毒　可食\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#フユヤマタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #輪島 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒釉の浅い水盤に、松の落ち葉を薄く敷く。そこにフユヤマタケを4本生けた、盛花・直立型のいけばな。濡れて艶がある。松の小枝を添えている。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-22/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-22T02:33:17"
+}
