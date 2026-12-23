@@ -1,0 +1,8 @@
+[
+  {
+    "round": 1,
+    "ok": true,
+    "issues": [],
+    "error": "検品に失敗 404: {\n    \"error\": {\n        \"message\": \"The model `gpt-5` has been deprecated, learn more here: https://platform.openai.com/docs/deprecations\",\n        \"type\": \"invalid_request_error\",\n        \"param\": null,\n        \"code\": \"model_not_found\"\n    }\n}\n"
+  }
+]
