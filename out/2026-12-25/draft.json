@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-25",
+  "site": {
+    "name": "石川県鳳珠郡穴水町",
+    "short_name": "奥能登・穴水",
+    "latitude": 37.23,
+    "longitude": 136.91,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-25",
+    "temp_max": 10.9,
+    "temp_min": 4.7,
+    "temp_mean": 7.0,
+    "humidity_mean": 82.7,
+    "humidity_min": 58.0,
+    "precipitation_mm": 13.5,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 5.666666666666666,
+    "sunshine_hours": 0.0,
+    "weather_code": 63,
+    "weather_ja": "雨"
+  },
+  "arrangement": {
+    "date": "2026-12-25",
+    "species_id": "enokitake",
+    "name": "エノキタケ",
+    "latin": "Flammulina velutipes",
+    "edibility": "可食",
+    "style": "盛花",
+    "kakei": "観水型",
+    "style_label": "盛花・観水型",
+    "vessel": "黒釉の水盤に水を張り、エノキの朽ち株をひとかけ",
+    "accent": "南天の赤い実",
+    "shushi_cm": 9.6,
+    "kyakushi_cm": 3.2,
+    "chukanshi": 3,
+    "count": 5,
+    "wet": true,
+    "notes": [
+      "当月の種をひと巡りした",
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「通り雨」　冬至\n\n花材　エノキタケ\n　　　Flammulina velutipes\n　　　南天の赤い実\n花器　黒釉の水盤に水を張り、\n　　　エノキの朽ち株をひとかけ\n花型　盛花・観水型　二種生け\n\n役枝\n・主枝　9.6cm　低く構え、水面へ臨ませる\n・客枝　3.2cm　前へ四十五度に倒す\n・中間枝　三本　主枝と客枝を越えぬよう\n\n席　　石川県鳳珠郡穴水町\n空　　雨　4.7〜10.9℃\n　　　湿度83%　降水13.5mm\n\n食毒　可食\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#エノキタケ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #穴水 #侘び寂び #AIart #AI生成",
+  "alt_text": "黒釉の水盤に水を張り、エノキの朽ち株をひとかけ。そこにエノキタケを5本生けた、盛花・観水型のいけばな。濡れて艶がある。南天の赤い実を添えている。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-25/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-25T01:02:12"
+}
