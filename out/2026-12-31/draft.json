@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-31",
+  "site": {
+    "name": "石川県珠洲市上戸町",
+    "short_name": "奥能登・珠洲",
+    "latitude": 37.436,
+    "longitude": 137.261,
+    "timezone": "Asia/Tokyo"
+  },
+  "weather": {
+    "date": "2026-12-31",
+    "temp_max": 10.2,
+    "temp_min": 6.1,
+    "temp_mean": 7.8,
+    "humidity_mean": 71.2,
+    "humidity_min": 58.0,
+    "precipitation_mm": 3.5,
+    "snowfall_cm": 0.0,
+    "wind_max_ms": 3.138888888888889,
+    "sunshine_hours": 4.6,
+    "weather_code": 55,
+    "weather_ja": "強い霧雨"
+  },
+  "arrangement": {
+    "date": "2026-12-31",
+    "species_id": "shimofurishimeji",
+    "name": "シモフリシメジ",
+    "latin": "Tricholoma portentosum",
+    "edibility": "可食",
+    "style": "盛花",
+    "kakei": "傾斜型",
+    "style_label": "盛花・傾斜型",
+    "vessel": "灰釉の浅鉢に、細かい砂を平らに敷く",
+    "accent": "松の小枝",
+    "shushi_cm": 11.1,
+    "kyakushi_cm": 3.9,
+    "chukanshi": 3,
+    "count": 5,
+    "wet": false,
+    "notes": [
+      "当月の種をひと巡りした",
+      "雨。濡れて艶の出る種を選ぶ"
+    ]
+  },
+  "caption": "「雨音」　冬至\n\n花材　シモフリシメジ\n　　　Tricholoma portentosum\n　　　松の小枝\n花器　灰釉の浅鉢に、細かい砂を平らに敷く\n花型　盛花・傾斜型　二種生け\n\n役枝\n・主枝　11.1cm　前へ深く倒して傾けを取る\n・客枝　3.9cm　前へ四十五度に倒す\n・中間枝　三本　主枝と客枝を越えぬよう\n\n席　　石川県珠洲市上戸町\n空　　強い霧雨　6.1〜10.2℃\n　　　湿度71%　降水3.5mm\n\n食毒　可食\n　　　霜が降りるころに出る。\n　　　灰色のテングタケ類と紛れやすい\n\n※この一作は実在しません。その月に実際に発生する日本のキノコを一種選び、奥能登の実際の気象に合わせて生けた姿を、AIで生成しています。野生のキノコの同定は図鑑の記述だけでは行えません。採らず、食べず、姿だけを。\n\n#シモフリシメジ #生茸 #いけたけ #いけばな #ikebana #盛花 #きのこ #菌類 #mushroom #日本のきのこ #奥能登 #珠洲 #侘び寂び #AIart #AI生成",
+  "alt_text": "灰釉の浅鉢に、細かい砂を平らに敷く。そこにシモフリシメジを5本生けた、盛花・傾斜型のいけばな。松の小枝を添えている。背景は薄墨色、手前は暗い拭き漆の卓。斜め上からの柔らかな光が一本ずつの形を見せている。AIで生成した画像。",
+  "image_path": "/home/runner/work/iketake/iketake/out/2026-12-31/post.jpg",
+  "image_note": "openai images.edits + ローカル再合成 + 拡大第2パス",
+  "published": false,
+  "generated_at": "2026-12-31T01:30:07"
+}
