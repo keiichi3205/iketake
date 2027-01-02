@@ -13,6 +13,9 @@ on:
         description: "OpenAI を呼ばずに流れだけ確認する"
         type: boolean
         default: false
+      species:
+        description: "種のid（空なら自動で選ぶ。例: kawaratake）。指定すると同じ日付でも作り直す"
+        required: false
 
 permissions:
   contents: write
@@ -53,10 +56,13 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           PYTHONPATH: src
           DRY_RUN: "1"
+          SPECIES: ${{ inputs.species }}
         run: |
+          ARGS=""
+          if [ -n "$SPECIES" ]; then ARGS="--species $SPECIES --force"; fi
           python -m shiitake.cli generate \
             --date "${{ steps.d.outputs.date }}" \
-            ${{ inputs.skip_api && '--skip-api' || '' }}
+            ${{ inputs.skip_api && '--skip-api' || '' }} $ARGS
 
       - name: 成果物をコミット
         run: |
